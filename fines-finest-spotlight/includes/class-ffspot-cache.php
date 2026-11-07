@@ -89,7 +89,7 @@ class FFSPOT_Cache {
 		}
 		// LiteSpeed Cache.
 		if ( defined( 'LSCWP_V' ) || class_exists( 'LiteSpeed\Purge' ) ) {
-			do_action( 'litespeed_purge_all' );
+			do_action( 'litespeed_purge_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Hook of LiteSpeed Cache.
 		}
 		// WP Rocket.
 		if ( function_exists( 'rocket_clean_domain' ) ) {
@@ -97,7 +97,7 @@ class FFSPOT_Cache {
 		}
 		// WP Fastest Cache.
 		if ( class_exists( 'WpFastestCache' ) ) {
-			do_action( 'wpfc_clear_all_cache', true );
+			do_action( 'wpfc_clear_all_cache', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Hook of WP Fastest Cache.
 		}
 	}
 

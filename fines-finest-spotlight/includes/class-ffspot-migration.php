@@ -113,7 +113,7 @@ class FFSPOT_Migration {
 				printf(
 					/* translators: %d: number of entries */
 					esc_html( _n( '%d entry taken over.', '%d entries taken over.', $migrated, 'fines-finest-spotlight' ) ),
-					$migrated
+					(int) $migrated
 				);
 				?>
 			</p>

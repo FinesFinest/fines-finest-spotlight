@@ -385,6 +385,7 @@ class FFSPOT_Settings {
 		?>
 		<div class="wrap ffspot-settings">
 			<h1><?php esc_html_e( 'Spotlight settings', 'fines-finest-spotlight' ); ?></h1>
+			<?php settings_errors(); // Pages outside the Settings menu do not get this automatically. ?>
 			<form action="options.php" method="post">
 				<?php
 				settings_fields( self::GROUP );

@@ -172,26 +172,13 @@ class FFSPOT_Admin {
 	}
 
 	/**
-	 * Whether the current request carries our valid nonce.
-	 *
-	 * @return bool
-	 */
-	private static function verify_nonce() {
-		if ( ! isset( $_POST[ self::NONCE_FIELD ] ) ) {
-			return false;
-		}
-		$nonce = sanitize_text_field( wp_unslash( $_POST[ self::NONCE_FIELD ] ) );
-		return (bool) wp_verify_nonce( $nonce, self::NONCE_ACTION );
-	}
-
-	/**
 	 * Saves the meta box fields.
 	 *
 	 * @param int     $post_id Post ID.
 	 * @param WP_Post $post    Post.
 	 */
 	public static function save( $post_id, $post ) {
-		if ( ! self::verify_nonce() ) {
+		if ( ! isset( $_POST[ self::NONCE_FIELD ] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST[ self::NONCE_FIELD ] ) ), self::NONCE_ACTION ) ) {
 			return;
 		}
 		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
@@ -274,7 +261,10 @@ class FFSPOT_Admin {
 		if ( ! isset( $data['post_type'] ) || FFSPOT_POST_TYPE !== $data['post_type'] ) {
 			return $data;
 		}
-		if ( ! self::verify_nonce() || ! isset( $_POST['ffspot_order'] ) ) {
+		if ( ! isset( $_POST[ self::NONCE_FIELD ] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST[ self::NONCE_FIELD ] ) ), self::NONCE_ACTION ) ) {
+			return $data;
+		}
+		if ( ! isset( $_POST['ffspot_order'] ) ) {
 			return $data;
 		}
 		if ( empty( $postarr['ID'] ) || ! current_user_can( 'edit_post', $postarr['ID'] ) ) {
