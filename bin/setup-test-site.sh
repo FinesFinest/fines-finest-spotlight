@@ -17,8 +17,12 @@ if [ ! -d wp ]; then
 fi
 
 if [ ! -d wp/wp-content/plugins/sqlite-database-integration ]; then
-	echo "== SQLite integration from github.com/WordPress/sqlite-database-integration"
-	git clone --quiet --depth 1 https://github.com/WordPress/sqlite-database-integration wp/wp-content/plugins/sqlite-database-integration
+	echo "== SQLite integration from github.com/WordPress/sqlite-database-integration (monorepo, plugin lives in packages/)"
+	[ -d sqlite-src ] || git clone --quiet --depth 1 https://github.com/WordPress/sqlite-database-integration sqlite-src
+	cp -r sqlite-src/packages/plugin-sqlite-database-integration wp/wp-content/plugins/sqlite-database-integration
+	# wp-includes/database is a dangling symlink in the package; the driver is mounted there at build time.
+	rm -f wp/wp-content/plugins/sqlite-database-integration/wp-includes/database
+	cp -r sqlite-src/packages/mysql-on-sqlite/src wp/wp-content/plugins/sqlite-database-integration/wp-includes/database
 fi
 
 if [ ! -f wp-cli.phar ]; then
