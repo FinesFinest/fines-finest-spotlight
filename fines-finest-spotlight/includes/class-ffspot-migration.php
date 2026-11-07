@@ -67,7 +67,7 @@ class FFSPOT_Migration {
 
 		$result_key = 'ffspot_migrate_result_' . get_current_user_id();
 		$result     = get_transient( $result_key );
-		if ( is_array( $result ) ) {
+		if ( is_array( $result ) && FFSPOT_Admin::is_document_request() ) {
 			delete_transient( $result_key );
 			self::result_notice( $result );
 		}

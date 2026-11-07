@@ -60,4 +60,4 @@ php wp-cli.phar --allow-root option update timezone_string Europe/Berlin --path=
 php wp-cli.phar --allow-root option update date_format "j. F Y" --path=wp
 php wp-cli.phar --allow-root plugin activate fines-finest-spotlight --path=wp
 php wp-cli.phar --allow-root plugin list --path=wp
-echo "== done. Start the server with: php -S 127.0.0.1:8080 -t $ROOT/wp $ROOT/router.php"
+echo "== done. Start the server with: PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8080 -t $ROOT/wp $ROOT/router.php"

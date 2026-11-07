@@ -361,6 +361,25 @@ class FFSPOT_Admin {
 	}
 
 	/**
+	 * Whether this request renders a page a person will see.
+	 *
+	 * The block editor saves meta boxes with a background request that redirects to the edit screen
+	 * and renders it unseen. Printing queued notices there would use them up before anyone sees them.
+	 * Browsers mark real page loads with Sec-Fetch-Dest: document; without the header we assume a page load.
+	 *
+	 * @return bool
+	 */
+	public static function is_document_request() {
+		if ( isset( $_REQUEST['meta-box-loader'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only decides whether to print queued notices.
+			return false;
+		}
+		if ( ! isset( $_SERVER['HTTP_SEC_FETCH_DEST'] ) ) {
+			return true;
+		}
+		return 'document' === sanitize_key( wp_unslash( $_SERVER['HTTP_SEC_FETCH_DEST'] ) );
+	}
+
+	/**
 	 * Queues a notice for the current user.
 	 *
 	 * @param string $type    success, warning, error or info.
@@ -383,6 +402,9 @@ class FFSPOT_Admin {
 	 * Prints queued notices and the welcome hint.
 	 */
 	public static function notices() {
+		if ( ! self::is_document_request() ) {
+			return;
+		}
 		$key     = 'ffspot_notices_' . get_current_user_id();
 		$notices = get_transient( $key );
 		if ( is_array( $notices ) && $notices ) {

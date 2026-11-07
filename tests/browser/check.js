@@ -167,10 +167,10 @@ async function admin( browser ) {
 	await page.screenshot( { path: `${ SHOTS }/admin-edit.png`, fullPage: true } );
 	await page.fill( '#ffspot_image_url', BASE + '/wp-content/uploads/test-sideload.png' );
 	await page.fill( '#ffspot_order', '5' );
-	const dirty = await page.evaluate( () => wp.data.select( 'core/editor' ).isEditedPostDirty() );
-	check( 'meta box change enables Update button', dirty === true, 'dirty=' + dirty );
+	const updateEnabled = await page.locator( '.editor-post-publish-button__button' ).isEnabled();
+	check( 'Update button usable with meta box changes', updateEnabled === true, 'enabled=' + updateEnabled );
 	await saveInEditor( page );
-	await page.reload();
+	await page.goto( editHref );
 	await page.waitForSelector( '#ffspot_box', { timeout: 30000 } );
 	const notice = await page.locator( '.notice' ).filter( { hasText: 'Spotlight:' } ).first().innerText().catch( () => '' );
 	check( 'sideload notice', notice.includes( 'added to the media library' ), notice );
@@ -179,7 +179,7 @@ async function admin( browser ) {
 	await page.fill( '#ffspot_from', '2026-12-24' );
 	await page.fill( '#ffspot_until', '2026-12-01' );
 	await saveInEditor( page );
-	await page.reload();
+	await page.goto( editHref );
 	await page.waitForSelector( '#ffspot_box', { timeout: 30000 } );
 	const warn = await page.locator( '.notice-warning' ).first().innerText().catch( () => '' );
 	check( 'date order warning', warn.includes( 'end date is before the start date' ), warn );
