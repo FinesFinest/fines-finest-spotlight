@@ -1,0 +1,838 @@
+# German translation of Fines Finest Spotlight.
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Fines Finest Spotlight 2.0.0\n"
+"Report-Msgid-Bugs-To: https://fines-finest.com/\n"
+"POT-Creation-Date: 2026-11-07T19:19:58+00:00\n"
+"PO-Revision-Date: 2026-11-07 19:19+0000\n"
+"Last-Translator: Fines Finest <fine@fines-finest.com>\n"
+"Language-Team: Deutsch\n"
+"Language: de_DE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: bin/make-po.php\n"
+"X-Domain: fines-finest-spotlight\n"
+
+#. Plugin Name of the plugin
+#: fines-finest-spotlight.php
+msgid "Fines Finest Spotlight"
+msgstr "Fines Finest Spotlight"
+
+#. Plugin URI of the plugin
+#: fines-finest-spotlight.php
+msgid "https://fines-finest.com/entwicklungen/"
+msgstr "https://fines-finest.com/entwicklungen/"
+
+#. Description of the plugin
+#: fines-finest-spotlight.php
+msgid "Put products, offers or anything else in the spotlight for a while. Mark an entry as current, set an optional date range and show it with a block or shortcode. What is no longer current moves to the review section by itself."
+msgstr "Stell Produkte, Angebote oder anderes für eine Weile ins Spotlight. Setz einen Haken, gib optional einen Zeitraum an und zeig es per Block oder Shortcode. Was nicht mehr aktuell ist, wandert von selbst in den Rückblick."
+
+#. Author of the plugin
+#: fines-finest-spotlight.php
+msgid "Fines Finest"
+msgstr "Fines Finest"
+
+#. Author URI of the plugin
+#: fines-finest-spotlight.php
+msgid "https://fines-finest.com/"
+msgstr "https://fines-finest.com/"
+
+#: includes/class-ffspot-admin.php:41
+#: includes/class-ffspot-settings.php:189
+#: includes/class-ffspot-settings.php:387
+msgid "Spotlight settings"
+msgstr "Spotlight-Einstellungen"
+
+#: includes/class-ffspot-admin.php:66
+msgid "Currently in the spotlight"
+msgstr "Aktuell im Spotlight"
+
+#: includes/class-ffspot-admin.php:68
+msgid "Checked: shown among the current spotlights. Unchecked: shown in the review of earlier spotlights."
+msgstr "Mit Haken: erscheint bei den aktuellen Spotlights. Ohne Haken: erscheint im Rückblick."
+
+#: includes/class-ffspot-admin.php:73
+msgid "From"
+msgstr "Von"
+
+#: includes/class-ffspot-admin.php:77
+msgid "Until"
+msgstr "Bis"
+
+#: includes/class-ffspot-admin.php:81
+msgid "Optional. With dates the entry goes live on the start date and moves to the review the day after the end date. Dates follow the timezone of your website."
+msgstr "Optional. Mit Datum geht der Eintrag am Starttag live und wandert am Tag nach dem Enddatum in den Rückblick. Die Daten folgen der Zeitzone deiner Website."
+
+#: includes/class-ffspot-admin.php:90
+msgid "Link"
+msgstr "Link"
+
+#: includes/class-ffspot-admin.php:92
+msgid "Where the button leads: a shop, an offer, a booking page or a post."
+msgstr "Wohin der Button führt: Shop, Angebot, Buchungsseite oder Beitrag."
+
+#: includes/class-ffspot-admin.php:95
+#: includes/class-ffspot-settings.php:227
+msgid "Button text"
+msgstr "Button-Text"
+
+#: includes/class-ffspot-admin.php:101
+msgid "Partner link (advertising)"
+msgstr "Partnerlink (Werbung)"
+
+#: includes/class-ffspot-admin.php:103
+msgid "Adds rel=\"sponsored\" to the link and shows the label from the settings. Leave it unchecked for links to your own pages."
+msgstr "Setzt rel=\"sponsored\" auf den Link und zeigt das Label aus den Einstellungen. Für Links auf deine eigenen Seiten lass den Haken weg."
+
+#: includes/class-ffspot-admin.php:109
+#: includes/class-ffspot-admin.php:303
+msgid "Order"
+msgstr "Reihenfolge"
+
+#: includes/class-ffspot-admin.php:111
+msgid "Lower numbers come first. Same number: newest first."
+msgstr "Kleinere Zahl zuerst. Gleiche Zahl: neueste zuerst."
+
+#: includes/class-ffspot-admin.php:117
+msgid "Get the image from a web address"
+msgstr "Bild von einer Webadresse holen"
+
+#: includes/class-ffspot-admin.php:119
+msgid "Optional. Link to a .jpg, .png or .webp file. On save it is copied into your media library and set as the spotlight image. Reload the page after saving to see the result."
+msgstr "Optional. Link zu einer .jpg-, .png- oder .webp-Datei. Beim Speichern landet sie in deiner Mediathek und wird zum Spotlight-Bild. Lade die Seite danach einmal neu, dann siehst du das Ergebnis."
+
+#: includes/class-ffspot-admin.php:138
+msgid "Current"
+msgstr "Aktuell"
+
+#. translators: %s: date
+#: includes/class-ffspot-admin.php:141
+#: includes/class-ffspot-admin.php:340
+#, php-format
+msgid "until %s"
+msgstr "bis %s"
+
+#. translators: %s: date
+#: includes/class-ffspot-admin.php:147
+#, php-format
+msgid "Scheduled, starts %s"
+msgstr "Geplant, startet am %s"
+
+#: includes/class-ffspot-admin.php:151
+msgid "Review"
+msgstr "Rückblick"
+
+#. translators: %s: date
+#: includes/class-ffspot-admin.php:154
+#, php-format
+msgid "ended %s"
+msgstr "endete am %s"
+
+#: includes/class-ffspot-admin.php:222
+msgid "The end date is before the start date. The entry is saved, but it will never be current this way."
+msgstr "Das Enddatum liegt vor dem Startdatum. Der Eintrag ist gespeichert, wird so aber nie aktuell."
+
+#: includes/class-ffspot-admin.php:240
+msgid "The image was not loaded: your account may not upload files."
+msgstr "Das Bild wurde nicht geladen: Dein Konto darf keine Dateien hochladen."
+
+#: includes/class-ffspot-admin.php:244
+msgid "The image was not loaded: this spotlight already has an image. Remove it first."
+msgstr "Das Bild wurde nicht geladen: Dieses Spotlight hat schon ein Bild. Entferne es zuerst."
+
+#. translators: %s: error message from WordPress
+#: includes/class-ffspot-admin.php:257
+#, php-format
+msgid "The image could not be loaded: %s"
+msgstr "Das Bild konnte nicht geladen werden: %s"
+
+#: includes/class-ffspot-admin.php:263
+msgid "The image was added to the media library and set as the spotlight image."
+msgstr "Das Bild liegt jetzt in der Mediathek und ist als Spotlight-Bild gesetzt."
+
+#: includes/class-ffspot-admin.php:297
+msgid "Image"
+msgstr "Bild"
+
+#: includes/class-ffspot-admin.php:301
+msgid "Status"
+msgstr "Status"
+
+#: includes/class-ffspot-admin.php:302
+msgid "Period"
+msgstr "Zeitraum"
+
+#. translators: %s: date
+#: includes/class-ffspot-admin.php:337
+#, php-format
+msgid "from %s"
+msgstr "ab %s"
+
+#: includes/class-ffspot-admin.php:402
+msgid "Spotlight:"
+msgstr "Spotlight:"
+
+#: includes/class-ffspot-admin.php:427
+msgid "Fines Finest Spotlight is ready. Three steps to your first spotlight:"
+msgstr "Fines Finest Spotlight ist bereit. Drei Schritte bis zum ersten Spotlight:"
+
+#. translators: %s: link to "Add new spotlight"
+#: includes/class-ffspot-admin.php:433
+#, php-format
+msgid "Create an entry under %s. Give it a title, a short text and an image."
+msgstr "Leg unter %s einen Eintrag an. Gib ihm Titel, Kurztext und Bild."
+
+#: includes/class-ffspot-admin.php:434
+msgid "Spotlights → Add new"
+msgstr "Spotlights → Neu hinzufügen"
+
+#: includes/class-ffspot-admin.php:438
+msgid "Put the \"Spotlight\" block on a page. Without the block editor use the shortcode [fines_finest_spotlight]."
+msgstr "Setz den Block „Spotlight“ auf eine Seite. Ohne Block-Editor nimmst du den Shortcode [fines_finest_spotlight]."
+
+#. translators: %s: link to the settings page
+#: includes/class-ffspot-admin.php:443
+#, php-format
+msgid "Choose colors, texts and how much the plugin styles under %s."
+msgstr "Wähle unter %s Farben, Texte und wie viel das Plugin gestaltet."
+
+#: includes/class-ffspot-admin.php:444
+msgid "Spotlights → Settings"
+msgstr "Spotlights → Einstellungen"
+
+#: includes/class-ffspot-admin.php:449
+msgid "Got it, do not show again"
+msgstr "Verstanden, nicht mehr anzeigen"
+
+#: includes/class-ffspot-admin.php:460
+#: includes/class-ffspot-migration.php:145
+msgid "You are not allowed to do this."
+msgstr "Das darfst du nicht."
+
+#: includes/class-ffspot-migration.php:84
+#: includes/class-ffspot-migration.php:111
+msgid "Fines Finest Spotlight:"
+msgstr "Fines Finest Spotlight:"
+
+#. translators: %d: number of entries
+#: includes/class-ffspot-migration.php:88
+#, php-format
+msgid "There is %d entry from TL Spotlight on this website."
+msgid_plural "There are %d entries from TL Spotlight on this website."
+msgstr[0] "Auf dieser Website gibt es %d Eintrag von TL Spotlight."
+msgstr[1] "Auf dieser Website gibt es %d Einträge von TL Spotlight."
+
+#: includes/class-ffspot-migration.php:92
+msgid "You can take them over. IDs and images stay, the \"current\" flag, link, button text and brand (as category) are carried across. The old shortcodes stop working afterwards, you replace them with the new ones."
+msgstr "Du kannst sie übernehmen. IDs und Bilder bleiben, der Haken „aktuell“, Link, Button-Text und Marke (als Kategorie) kommen mit. Die alten Shortcodes funktionieren danach nicht mehr, du tauschst sie gegen die neuen."
+
+#: includes/class-ffspot-migration.php:94
+msgid "Take over entries"
+msgstr "Einträge übernehmen"
+
+#. translators: %d: number of entries
+#: includes/class-ffspot-migration.php:115
+#, php-format
+msgid "%d entry taken over."
+msgid_plural "%d entries taken over."
+msgstr[0] "%d Eintrag übernommen."
+msgstr[1] "%d Einträge übernommen."
+
+#: includes/class-ffspot-migration.php:121
+msgid "Skipped:"
+msgstr "Übersprungen:"
+
+#: includes/class-ffspot-migration.php:128
+msgid "Now replace the old shortcodes on your pages:"
+msgstr "Tausche jetzt die alten Shortcodes auf deinen Seiten:"
+
+#: includes/class-ffspot-migration.php:134
+msgid "Then deactivate and delete TL Spotlight. Check the settings for styling and texts."
+msgstr "Danach TL Spotlight deaktivieren und löschen. Prüf in den Einstellungen Gestaltung und Texte."
+
+#. translators: 1: post ID, 2: post title
+#: includes/class-ffspot-migration.php:171
+#, php-format
+msgid "ID %1$d (%2$s): the post type could not be changed."
+msgstr "ID %1$d (%2$s): Der Inhaltstyp konnte nicht geändert werden."
+
+#. translators: 1: post ID, 2: brand name, 3: error message
+#: includes/class-ffspot-migration.php:191
+#, php-format
+msgid "ID %1$d: category \"%2$s\" could not be set (%3$s). The entry itself was taken over."
+msgstr "ID %1$d: Kategorie „%2$s“ konnte nicht gesetzt werden (%3$s). Der Eintrag selbst wurde übernommen."
+
+#: includes/class-ffspot-post-type.php:39
+msgctxt "post type general name"
+msgid "Spotlights"
+msgstr "Spotlights"
+
+#: includes/class-ffspot-post-type.php:40
+msgctxt "post type singular name"
+msgid "Spotlight"
+msgstr "Spotlight"
+
+#: includes/class-ffspot-post-type.php:41
+msgctxt "admin menu"
+msgid "Spotlights"
+msgstr "Spotlights"
+
+#: includes/class-ffspot-post-type.php:42
+msgctxt "add new on admin bar"
+msgid "Spotlight"
+msgstr "Spotlight"
+
+#: includes/class-ffspot-post-type.php:43
+msgid "Add new"
+msgstr "Neu hinzufügen"
+
+#: includes/class-ffspot-post-type.php:44
+msgid "Add new spotlight"
+msgstr "Neues Spotlight anlegen"
+
+#: includes/class-ffspot-post-type.php:45
+msgid "New spotlight"
+msgstr "Neues Spotlight"
+
+#: includes/class-ffspot-post-type.php:46
+msgid "Edit spotlight"
+msgstr "Spotlight bearbeiten"
+
+#: includes/class-ffspot-post-type.php:47
+msgid "View spotlight"
+msgstr "Spotlight ansehen"
+
+#: includes/class-ffspot-post-type.php:48
+msgid "All spotlights"
+msgstr "Alle Spotlights"
+
+#: includes/class-ffspot-post-type.php:49
+msgid "Search spotlights"
+msgstr "Spotlights durchsuchen"
+
+#: includes/class-ffspot-post-type.php:50
+msgid "No spotlights yet. Add your first one."
+msgstr "Noch kein Spotlight. Leg dein erstes an."
+
+#: includes/class-ffspot-post-type.php:51
+msgid "No spotlights in the trash."
+msgstr "Kein Spotlight im Papierkorb."
+
+#: includes/class-ffspot-post-type.php:52
+msgid "Spotlight image"
+msgstr "Spotlight-Bild"
+
+#: includes/class-ffspot-post-type.php:53
+msgid "Set spotlight image"
+msgstr "Spotlight-Bild festlegen"
+
+#: includes/class-ffspot-post-type.php:54
+msgid "Remove spotlight image"
+msgstr "Spotlight-Bild entfernen"
+
+#: includes/class-ffspot-post-type.php:55
+msgid "Use as spotlight image"
+msgstr "Als Spotlight-Bild verwenden"
+
+#: includes/class-ffspot-post-type.php:56
+msgid "Spotlight published."
+msgstr "Spotlight veröffentlicht."
+
+#: includes/class-ffspot-post-type.php:57
+msgid "Spotlight updated."
+msgstr "Spotlight aktualisiert."
+
+#: includes/class-ffspot-post-type.php:59
+msgid "Entries that can be in the spotlight for a while."
+msgstr "Einträge, die eine Zeit lang im Spotlight stehen können."
+
+#: includes/class-ffspot-post-type.php:85
+msgctxt "taxonomy general name"
+msgid "Categories"
+msgstr "Kategorien"
+
+#: includes/class-ffspot-post-type.php:86
+msgctxt "taxonomy singular name"
+msgid "Category"
+msgstr "Kategorie"
+
+#: includes/class-ffspot-post-type.php:87
+msgid "Categories"
+msgstr "Kategorien"
+
+#: includes/class-ffspot-post-type.php:88
+#: blocks/spotlight/index.js:32
+msgid "All categories"
+msgstr "Alle Kategorien"
+
+#: includes/class-ffspot-post-type.php:89
+msgid "Edit category"
+msgstr "Kategorie bearbeiten"
+
+#: includes/class-ffspot-post-type.php:90
+msgid "View category"
+msgstr "Kategorie ansehen"
+
+#: includes/class-ffspot-post-type.php:91
+msgid "Update category"
+msgstr "Kategorie aktualisieren"
+
+#: includes/class-ffspot-post-type.php:92
+msgid "Add new category"
+msgstr "Neue Kategorie anlegen"
+
+#: includes/class-ffspot-post-type.php:93
+msgid "New category name"
+msgstr "Name der neuen Kategorie"
+
+#: includes/class-ffspot-post-type.php:94
+msgid "Search categories"
+msgstr "Kategorien durchsuchen"
+
+#: includes/class-ffspot-post-type.php:95
+msgid "Popular categories"
+msgstr "Häufige Kategorien"
+
+#: includes/class-ffspot-post-type.php:96
+msgid "Separate categories with commas"
+msgstr "Kategorien mit Kommas trennen"
+
+#: includes/class-ffspot-post-type.php:97
+msgid "Add or remove categories"
+msgstr "Kategorien hinzufügen oder entfernen"
+
+#: includes/class-ffspot-post-type.php:98
+msgid "Choose from the most used categories"
+msgstr "Aus den häufigsten Kategorien wählen"
+
+#: includes/class-ffspot-post-type.php:99
+msgid "No categories found."
+msgstr "Keine Kategorien gefunden."
+
+#: includes/class-ffspot-post-type.php:100
+msgid "No categories"
+msgstr "Keine Kategorien"
+
+#: includes/class-ffspot-post-type.php:101
+msgid "Categories list"
+msgstr "Kategorienliste"
+
+#: includes/class-ffspot-post-type.php:102
+msgid "Categories list navigation"
+msgstr "Navigation der Kategorienliste"
+
+#: includes/class-ffspot-post-type.php:103
+msgid "Back to categories"
+msgstr "Zurück zu den Kategorien"
+
+#: includes/class-ffspot-post-type.php:105
+msgid "Group spotlights, for example by brand, topic or season. The block and shortcode can filter by category."
+msgstr "Gruppiere Spotlights, zum Beispiel nach Marke, Thema oder Saison. Block und Shortcode können nach Kategorie filtern."
+
+#. translators: date format for month and year, see https://www.php.net/manual/datetime.format.php
+#: includes/class-ffspot-render.php:373
+msgctxt "month and year"
+msgid "F Y"
+msgstr "F Y"
+
+#. translators: %s: month and year
+#: includes/class-ffspot-render.php:378
+#, php-format
+msgid "Since %s"
+msgstr "Im Spotlight seit %s"
+
+#: includes/class-ffspot-render.php:405
+msgid "No earlier spotlights yet. Entries show up here once they are no longer current."
+msgstr "Noch keine früheren Spotlights. Einträge erscheinen hier, sobald sie nicht mehr aktuell sind."
+
+#: includes/class-ffspot-render.php:407
+msgid "No current spotlights. Entries show up here when they are published, checked as current and inside their date range."
+msgstr "Keine aktuellen Spotlights. Einträge erscheinen hier, wenn sie veröffentlicht sind, den Haken „aktuell“ haben und im Zeitraum liegen."
+
+#. translators: %s: category slugs
+#: includes/class-ffspot-render.php:411
+#, php-format
+msgid "Category filter: %s."
+msgstr "Kategoriefilter: %s."
+
+#: includes/class-ffspot-render.php:413
+msgid "On the website this block stays invisible until there is something to show."
+msgstr "Auf der Website bleibt dieser Block unsichtbar, bis es etwas zu zeigen gibt."
+
+#: includes/class-ffspot-settings.php:74
+msgid "Learn more"
+msgstr "Mehr erfahren"
+
+#: includes/class-ffspot-settings.php:76
+msgid "Details"
+msgstr "Details"
+
+#: includes/class-ffspot-settings.php:78
+msgid "In the spotlight"
+msgstr "Im Spotlight"
+
+#: includes/class-ffspot-settings.php:80
+msgid "Earlier spotlights"
+msgstr "Frühere Spotlights"
+
+#: includes/class-ffspot-settings.php:82
+msgid "See earlier spotlights"
+msgstr "Frühere Spotlights ansehen"
+
+#: includes/class-ffspot-settings.php:190
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: includes/class-ffspot-settings.php:211
+msgid "Design"
+msgstr "Gestaltung"
+
+#: includes/class-ffspot-settings.php:212
+msgid "Default texts"
+msgstr "Standardtexte"
+
+#: includes/class-ffspot-settings.php:213
+msgid "Links"
+msgstr "Links"
+
+#: includes/class-ffspot-settings.php:214
+msgid "Deleting the plugin"
+msgstr "Plugin löschen"
+
+#: includes/class-ffspot-settings.php:217
+msgid "Styling"
+msgstr "Gestaltung durch das Plugin"
+
+#: includes/class-ffspot-settings.php:218
+msgid "Accent color"
+msgstr "Akzentfarbe"
+
+#: includes/class-ffspot-settings.php:219
+msgid "Corner radius"
+msgstr "Eckenradius"
+
+#: includes/class-ffspot-settings.php:220
+msgid "Extra classes for the section"
+msgstr "Zusätzliche Klassen für den Bereich"
+
+#: includes/class-ffspot-settings.php:221
+msgid "Extra classes for each card"
+msgstr "Zusätzliche Klassen für jede Karte"
+
+#: includes/class-ffspot-settings.php:222
+msgid "Extra classes for the button"
+msgstr "Zusätzliche Klassen für den Button"
+
+#: includes/class-ffspot-settings.php:223
+msgid "Heading for current spotlights"
+msgstr "Überschrift für aktuelle Spotlights"
+
+#: includes/class-ffspot-settings.php:224
+msgid "Intro for current spotlights"
+msgstr "Einleitung für aktuelle Spotlights"
+
+#: includes/class-ffspot-settings.php:225
+msgid "Heading for earlier spotlights"
+msgstr "Überschrift für frühere Spotlights"
+
+#: includes/class-ffspot-settings.php:226
+msgid "Intro for earlier spotlights"
+msgstr "Einleitung für frühere Spotlights"
+
+#: includes/class-ffspot-settings.php:228
+msgid "Text of the details toggle"
+msgstr "Text des Aufklapp-Links"
+
+#: includes/class-ffspot-settings.php:229
+msgid "Text of the link to earlier spotlights"
+msgstr "Text des Links zu früheren Spotlights"
+
+#: includes/class-ffspot-settings.php:230
+msgid "Current spotlights shown by default"
+msgstr "Anzahl aktueller Spotlights (Standard)"
+
+#: includes/class-ffspot-settings.php:231
+msgid "Earlier spotlights shown by default"
+msgstr "Anzahl früherer Spotlights (Standard)"
+
+#: includes/class-ffspot-settings.php:232
+msgid "New entries are partner links"
+msgstr "Neue Einträge sind Partnerlinks"
+
+#: includes/class-ffspot-settings.php:233
+msgid "Label on partner link cards"
+msgstr "Label auf Karten mit Partnerlink"
+
+#: includes/class-ffspot-settings.php:234
+msgid "Open links in a new tab"
+msgstr "Links in neuem Tab öffnen"
+
+#: includes/class-ffspot-settings.php:235
+msgid "Remove all data"
+msgstr "Alle Daten entfernen"
+
+#: includes/class-ffspot-settings.php:257
+msgid "Choose how much the plugin styles the output. \"Layout only\" keeps the grid and spacing and leaves colors and fonts to your theme. \"None\" loads no stylesheet at all."
+msgstr "Wähle, wie viel das Plugin gestaltet. „Nur Layout“ behält Raster und Abstände, Farben und Schriften kommen vom Theme. „Keine“ lädt gar kein Stylesheet."
+
+#: includes/class-ffspot-settings.php:264
+msgid "These texts apply when the block or shortcode does not set its own. Leave a field empty to use the built-in default."
+msgstr "Diese Texte gelten, wenn Block oder Shortcode keine eigenen setzen. Lass ein Feld leer, dann gilt der eingebaute Standard."
+
+#: includes/class-ffspot-settings.php:284
+msgid "Plugin styling (layout, colors, fonts)"
+msgstr "Plugin-Gestaltung (Layout, Farben, Schriften)"
+
+#: includes/class-ffspot-settings.php:285
+msgid "Layout only (colors and fonts from the theme)"
+msgstr "Nur Layout (Farben und Schriften vom Theme)"
+
+#: includes/class-ffspot-settings.php:286
+msgid "None (the theme styles everything)"
+msgstr "Keine (das Theme gestaltet alles)"
+
+#: includes/class-ffspot-settings.php:337
+msgid "Mark the \"partner link\" box by default for new entries"
+msgstr "Haken „Partnerlink“ bei neuen Einträgen vorbelegen"
+
+#: includes/class-ffspot-settings.php:339
+msgid "Open the links of the cards in a new tab"
+msgstr "Links der Karten in einem neuen Tab öffnen"
+
+#: includes/class-ffspot-settings.php:341
+msgid "Delete all spotlights, categories and settings when the plugin is deleted"
+msgstr "Beim Löschen des Plugins alle Spotlights, Kategorien und Einstellungen entfernen"
+
+#: includes/class-ffspot-settings.php:355
+msgid "Used for buttons and highlights when plugin styling is on."
+msgstr "Für Buttons und Hervorhebungen, wenn die Plugin-Gestaltung an ist."
+
+#: includes/class-ffspot-settings.php:357
+msgid "Rounded corners of cards and buttons. 0 means square."
+msgstr "Runde Ecken an Karten und Buttons. 0 heißt eckig."
+
+#: includes/class-ffspot-settings.php:359
+msgid "Optional. Your theme classes for the whole section, separated by spaces."
+msgstr "Optional. Deine Theme-Klassen für den ganzen Bereich, durch Leerzeichen getrennt."
+
+#: includes/class-ffspot-settings.php:361
+msgid "Optional. Your theme classes for every card, for example \"card\"."
+msgstr "Optional. Deine Theme-Klassen für jede Karte, zum Beispiel „card“."
+
+#: includes/class-ffspot-settings.php:363
+msgid "Optional. Your theme classes for the button, for example \"btn btn-primary\"."
+msgstr "Optional. Deine Theme-Klassen für den Button, zum Beispiel „btn btn-primary“."
+
+#: includes/class-ffspot-settings.php:365
+msgid "The toggle that opens the full text on a card."
+msgstr "Der Link, der den ganzen Text auf einer Karte aufklappt."
+
+#: includes/class-ffspot-settings.php:367
+msgid "Shown below the current spotlights when the block or shortcode links to an archive page."
+msgstr "Steht unter den aktuellen Spotlights, wenn Block oder Shortcode auf eine Rückblick-Seite verlinken."
+
+#: includes/class-ffspot-settings.php:369
+msgid "Partner links get rel=\"sponsored\" and the label below. You can change this per entry."
+msgstr "Partnerlinks bekommen rel=\"sponsored\" und das Label unten. Pro Eintrag änderbar."
+
+#: includes/class-ffspot-settings.php:371
+msgid "For example \"Ad\" or \"Affiliate link\". Leave empty for no label."
+msgstr "Zum Beispiel „Werbung“ oder „Anzeige“. Leer lassen für kein Label."
+
+#: includes/class-ffspot-settings.php:373
+msgid "Only applies when you delete the plugin on the Plugins page. Updates and deactivation never delete anything. Images stay in the media library either way."
+msgstr "Gilt nur, wenn du das Plugin auf der Plugin-Seite löschst. Updates und Deaktivieren löschen nie etwas. Bilder bleiben in jedem Fall in der Mediathek."
+
+#: includes/class-ffspot-settings.php:396
+msgid "Shortcode and block"
+msgstr "Shortcode und Block"
+
+#: includes/class-ffspot-settings.php:397
+msgid "Add the \"Spotlight\" block to any page, or use the shortcode. Both show the same output."
+msgstr "Setz den Block „Spotlight“ auf eine beliebige Seite oder nutze den Shortcode. Beide zeigen dasselbe."
+
+#: includes/class-ffspot-settings.php:398
+msgid "shows the current spotlights."
+msgstr "zeigt die aktuellen Spotlights."
+
+#: includes/class-ffspot-settings.php:399
+msgid "shows earlier spotlights."
+msgstr "zeigt frühere Spotlights."
+
+#: includes/class-ffspot-settings.php:403
+msgid "Attribute"
+msgstr "Angabe"
+
+#: includes/class-ffspot-settings.php:404
+msgid "Values"
+msgstr "Werte"
+
+#: includes/class-ffspot-settings.php:405
+msgid "Meaning"
+msgstr "Bedeutung"
+
+#: includes/class-ffspot-settings.php:409
+msgid "Current spotlights or earlier ones. Default: current."
+msgstr "Aktuelle oder frühere Spotlights. Standard: current."
+
+#: includes/class-ffspot-settings.php:410
+msgid "Category slug, several separated by commas"
+msgstr "Kategorie-Slug, mehrere mit Komma getrennt"
+
+#: includes/class-ffspot-settings.php:410
+msgid "Only entries from these categories."
+msgstr "Nur Einträge aus diesen Kategorien."
+
+#: includes/class-ffspot-settings.php:411
+msgid "Number"
+msgstr "Zahl"
+
+#: includes/class-ffspot-settings.php:411
+msgid "How many entries at most. Default: the numbers above."
+msgstr "Wie viele Einträge höchstens. Standard: die Zahlen oben."
+
+#: includes/class-ffspot-settings.php:412
+msgid "Text"
+msgstr "Text"
+
+#: includes/class-ffspot-settings.php:412
+msgid "Own heading and intro for this placement."
+msgstr "Eigene Überschrift und Einleitung für diese Stelle."
+
+#: includes/class-ffspot-settings.php:413
+msgid "Show or hide heading and intro. Default: yes."
+msgstr "Überschrift und Einleitung zeigen oder verbergen. Standard: yes."
+
+#: includes/class-ffspot-settings.php:414
+msgid "URL, text"
+msgstr "URL, Text"
+
+#: includes/class-ffspot-settings.php:414
+msgid "Link to the page with earlier spotlights. Only shown when there are earlier ones."
+msgstr "Link zur Seite mit früheren Spotlights. Erscheint nur, wenn es frühere gibt."
+
+#: includes/class-ffspot-settings.php:415
+msgid "HTML ID"
+msgstr "HTML-ID"
+
+#: includes/class-ffspot-settings.php:415
+msgid "ID of the section for links like #spotlight. Default: spotlight or spotlight-archive."
+msgstr "ID des Bereichs für Links wie #spotlight. Standard: spotlight oder spotlight-archive."
+
+#: includes/class-ffspot-settings.php:418
+msgid "Example:"
+msgstr "Beispiel:"
+
+#: blocks/spotlight/index.js:47
+msgid "What to show"
+msgstr "Was gezeigt wird"
+
+#: blocks/spotlight/index.js:49
+msgid "View"
+msgstr "Ansicht"
+
+#: blocks/spotlight/index.js:52
+msgid "Current spotlights"
+msgstr "Aktuelle Spotlights"
+
+#: blocks/spotlight/index.js:53
+msgid "Earlier spotlights (review)"
+msgstr "Frühere Spotlights (Rückblick)"
+
+#: blocks/spotlight/index.js:58
+msgid "Category"
+msgstr "Kategorie"
+
+#: blocks/spotlight/index.js:64
+msgid "Number of entries"
+msgstr "Anzahl der Einträge"
+
+#: blocks/spotlight/index.js:68
+msgid "0 uses the default from the settings."
+msgstr "0 nimmt den Standard aus den Einstellungen."
+
+#: blocks/spotlight/index.js:74
+#: blocks/spotlight/index.js:81
+msgid "Heading"
+msgstr "Überschrift"
+
+#: blocks/spotlight/index.js:76
+msgid "Show heading and intro"
+msgstr "Überschrift und Einleitung zeigen"
+
+#: blocks/spotlight/index.js:83
+#: blocks/spotlight/index.js:89
+#: blocks/spotlight/index.js:106
+msgid "Default from the settings"
+msgstr "Standard aus den Einstellungen"
+
+#: blocks/spotlight/index.js:87
+msgid "Intro"
+msgstr "Einleitung"
+
+#: blocks/spotlight/index.js:95
+msgid "Link to earlier spotlights"
+msgstr "Link zu früheren Spotlights"
+
+#: blocks/spotlight/index.js:97
+msgid "URL of the page with earlier spotlights"
+msgstr "URL der Seite mit früheren Spotlights"
+
+#: blocks/spotlight/index.js:100
+msgid "Shown below the current entries, but only when there are earlier ones."
+msgstr "Steht unter den aktuellen Einträgen, aber nur, wenn es frühere gibt."
+
+#: blocks/spotlight/index.js:104
+msgid "Link text"
+msgstr "Linktext"
+
+#: blocks/spotlight/index.js:112
+msgid "Advanced"
+msgstr "Erweitert"
+
+#: blocks/spotlight/index.js:114
+msgid "HTML ID of the section"
+msgstr "HTML-ID des Bereichs"
+
+#: blocks/spotlight/index.js:116
+msgid "For links like #spotlight. Default: spotlight, or spotlight-archive for the review."
+msgstr "Für Links wie #spotlight. Standard: spotlight, für den Rückblick spotlight-archive."
+
+#: blocks/spotlight/block.json
+msgctxt "block title"
+msgid "Spotlight"
+msgstr "Spotlight"
+
+#: blocks/spotlight/block.json
+msgctxt "block description"
+msgid "Shows your current spotlights, or the earlier ones as a review."
+msgstr "Zeigt deine aktuellen Spotlights oder die früheren als Rückblick."
+
+#: blocks/spotlight/block.json
+msgctxt "block keyword"
+msgid "spotlight"
+msgstr "spotlight"
+
+#: blocks/spotlight/block.json
+msgctxt "block keyword"
+msgid "featured"
+msgstr "hervorgehoben"
+
+#: blocks/spotlight/block.json
+msgctxt "block keyword"
+msgid "products"
+msgstr "produkte"
+
+#: blocks/spotlight/block.json
+msgctxt "block keyword"
+msgid "offers"
+msgstr "angebote"
+
+#: blocks/spotlight/block.json
+msgctxt "block keyword"
+msgid "season"
+msgstr "saison"
