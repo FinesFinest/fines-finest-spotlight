@@ -254,6 +254,30 @@ async function german( browser ) {
 	await context.close();
 }
 
+async function classic( browser ) {
+	console.log( 'Classic editor (block editor disabled for spotlights by a test mu-plugin)' );
+	const context = await browser.newContext( { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 } );
+	const page = await context.newPage();
+	await login( page );
+	await page.goto( BASE + '/wp-admin/edit.php?post_type=ffspot_item&s=Sommer-Spray' );
+	const editHref = await page.locator( '#the-list .row-title' ).first().getAttribute( 'href' );
+	await page.goto( editHref );
+	check( 'classic edit screen', await page.locator( '#post-body' ).count() === 1 && await page.locator( 'iframe[name="editor-canvas"]' ).count() === 0 );
+	check( 'meta box present', await page.locator( '#ffspot_box' ).count() === 1 );
+	await page.check( 'input[name="ffspot_current"]' );
+	await page.fill( '#ffspot_from', '2026-12-24' );
+	await page.fill( '#ffspot_until', '2026-12-01' );
+	await page.fill( '#ffspot_order', '7' );
+	await Promise.all( [ page.waitForNavigation(), page.click( '#publish' ) ] );
+	const warn = await page.locator( '.notice-warning' ).first().innerText().catch( () => '' );
+	check( 'date order warning right after saving', warn.includes( 'end date is before the start date' ), warn );
+	check( 'order saved', ( await page.inputValue( '#ffspot_order' ) ) === '7' );
+	check( 'from saved', ( await page.inputValue( '#ffspot_from' ) ) === '2026-12-24' );
+	check( 'status shows scheduled', ( await page.locator( '#ffspot_box .ffspot-status' ).innerText() ).includes( 'Scheduled' ) );
+	await page.screenshot( { path: `${ SHOTS }/admin-edit-classic.png`, fullPage: true } );
+	await context.close();
+}
+
 ( async () => {
 	const mode = process.argv[ 2 ] || 'all';
 	const browser = await chromium.launch();
@@ -261,6 +285,7 @@ async function german( browser ) {
 		if ( mode === 'all' || mode === 'frontend' ) await frontend( browser );
 		if ( mode === 'all' || mode === 'admin' ) await admin( browser );
 		if ( mode === 'german' ) await german( browser );
+		if ( mode === 'classic' ) await classic( browser );
 	} catch ( e ) {
 		failures++;
 		console.log( '  FAIL exception: ' + e.message );
