@@ -1,0 +1,32 @@
+/* Fines Finest Spotlight: backend */
+.post-type-ffspot_item .column-ffspot_image { width: 64px; }
+.post-type-ffspot_item .column-ffspot_status { width: 16%; }
+.post-type-ffspot_item .column-ffspot_period { width: 16%; }
+.post-type-ffspot_item .column-ffspot_order { width: 70px; text-align: center; }
+.post-type-ffspot_item .ffspot-thumb { display: block; width: 48px; height: 48px; object-fit: contain; background: #fff; border: 1px solid #dcdcde; border-radius: 4px; }
+.post-type-ffspot_item .ffspot-thumb--empty { background: #f0f0f1; }
+
+.ffspot-status { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.ffspot-status .dashicons { font-size: 16px; width: 16px; height: 16px; }
+.ffspot-status--current { color: #996800; }
+.ffspot-status--scheduled { color: #2271b1; }
+.ffspot-status--archive { color: #646970; }
+
+.ffspot-box label { display: block; margin-bottom: 4px; }
+.ffspot-box label input[type="checkbox"] { margin-right: 4px; vertical-align: -2px; }
+.ffspot-box input[type="url"],
+.ffspot-box input[type="text"],
+.ffspot-box input[type="date"] { width: 100%; }
+.ffspot-box .description { display: block; margin-top: 4px; }
+.ffspot-box hr { margin: 14px 0; border: 0; border-top: 1px solid #dcdcde; }
+.ffspot-box-dates { display: flex; gap: 10px; }
+.ffspot-box-dates p { flex: 1 1 0; min-width: 0; margin: 0 0 6px; }
+.ffspot-box-status { margin: 8px 0 0; }
+
+.ffspot-welcome ol { margin: 0 0 12px 20px; }
+.ffspot-welcome li { margin-bottom: 4px; }
+
+.ffspot-settings .ffspot-shortcode-table { max-width: 960px; margin: 12px 0; }
+.ffspot-settings .ffspot-shortcode-table td,
+.ffspot-settings .ffspot-shortcode-table th { vertical-align: top; }
+.ffspot-settings input[type="color"] { width: 60px; height: 32px; padding: 2px; }
