@@ -37,7 +37,7 @@ Each spotlight has a title, an image, a short text, a longer text behind a toggl
 * Get the image from a web address straight into your media library
 * Clears the page cache of WP Super Cache, W3 Total Cache, LiteSpeed Cache, WP Rocket and WP Fastest Cache when something changes, and once a day when a season starts or ends
 * No tracking, no external services, no "powered by"
-* Translation ready, German translation included
+* Translation ready. A German translation is prepared and comes as a language pack from translate.wordpress.org
 
 == Installation ==
 
@@ -103,6 +103,10 @@ It runs through WP-Cron, which WordPress triggers on page visits. On a quiet web
 
 Fines Finest Spotlight finds entries of the old type `tl_spotlight` and offers to take them over with one click. IDs and images stay, the current flag, link, button text and brand (as category) are carried across. Afterwards you replace the old shortcodes with the new ones. The notice tells you exactly which.
 
+= Is the plugin available in German? =
+
+Yes. The German translation is delivered as a language pack through translate.wordpress.org once it is approved there. Until then you can copy the files from the plugin's `languages` folder into `wp-content/languages/plugins/`. WordPress loads them from there, and the language pack replaces them later.
+
 = What gets deleted when I remove the plugin? =
 
 Nothing, unless you turn on "Remove all data" under Spotlights → Settings before you delete the plugin. Then spotlights, categories and settings go. Images always stay in the media library. Updates and deactivation never delete anything.
@@ -128,7 +132,7 @@ Nothing, unless you turn on "Remove all data" under Spotlights → Settings befo
 * Partner link flag per entry with rel="sponsored" and an optional label.
 * Cache flushing for five caching plugins and a daily check for season changes.
 * Migration from TL Spotlight.
-* Translation ready, German translation included.
+* Translation ready. A German translation is prepared and comes as a language pack from translate.wordpress.org.
 
 == Upgrade Notice ==
 

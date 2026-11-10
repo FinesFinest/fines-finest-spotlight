@@ -45,8 +45,7 @@ final class FFSPOT_Plugin {
 	 * Wires everything up. Runs on plugins_loaded.
 	 */
 	public static function init() {
-		add_action( 'init', array( __CLASS__, 'load_textdomain' ), 1 );
-
+		// No load_plugin_textdomain(): translations arrive as language packs from translate.wordpress.org.
 		FFSPOT_Post_Type::init();
 		FFSPOT_Render::init();
 		FFSPOT_Block::init();
@@ -57,13 +56,6 @@ final class FFSPOT_Plugin {
 			FFSPOT_Admin::init();
 			FFSPOT_Migration::init();
 		}
-	}
-
-	/**
-	 * Loads the bundled translations. Language packs from wordpress.org win if present.
-	 */
-	public static function load_textdomain() {
-		load_plugin_textdomain( 'fines-finest-spotlight', false, dirname( plugin_basename( FFSPOT_FILE ) ) . '/languages' );
 	}
 
 	/**

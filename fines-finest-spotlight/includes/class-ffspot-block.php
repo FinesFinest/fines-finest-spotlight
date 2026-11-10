@@ -22,21 +22,16 @@ class FFSPOT_Block {
 	}
 
 	/**
-	 * Registers the block from block.json and sets up script translations.
+	 * Registers the block from block.json. Editor script translations are set up by
+	 * register_block_type() from the "textdomain" in block.json and come from language packs.
 	 */
 	public static function register() {
-		$block = register_block_type(
+		register_block_type(
 			FFSPOT_DIR . 'blocks/spotlight',
 			array(
 				'render_callback' => array( __CLASS__, 'render' ),
 			)
 		);
-
-		if ( $block && ! empty( $block->editor_script_handles ) ) {
-			foreach ( $block->editor_script_handles as $handle ) {
-				wp_set_script_translations( $handle, 'fines-finest-spotlight', FFSPOT_DIR . 'languages' );
-			}
-		}
 	}
 
 	/**
