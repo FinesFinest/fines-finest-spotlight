@@ -181,7 +181,7 @@ async function admin( browser ) {
 	await saveInEditor( page );
 	await page.goto( editHref );
 	await page.waitForSelector( '#ffspot_box', { timeout: 30000 } );
-	const warn = await page.locator( '.notice-warning' ).first().innerText().catch( () => '' );
+	const warn = await page.locator( '.notice-warning' ).filter( { hasText: 'Spotlight:' } ).first().innerText().catch( () => '' );
 	check( 'date order warning', warn.includes( 'end date is before the start date' ), warn );
 
 	// Block in the editor: insert, preview renders, inspector shows our controls.
@@ -269,7 +269,7 @@ async function classic( browser ) {
 	await page.fill( '#ffspot_until', '2026-12-01' );
 	await page.fill( '#ffspot_order', '7' );
 	await Promise.all( [ page.waitForNavigation(), page.click( '#publish' ) ] );
-	const warn = await page.locator( '.notice-warning' ).first().innerText().catch( () => '' );
+	const warn = await page.locator( '.notice-warning' ).filter( { hasText: 'Spotlight:' } ).first().innerText().catch( () => '' );
 	check( 'date order warning right after saving', warn.includes( 'end date is before the start date' ), warn );
 	check( 'order saved', ( await page.inputValue( '#ffspot_order' ) ) === '7' );
 	check( 'from saved', ( await page.inputValue( '#ffspot_from' ) ) === '2026-12-24' );

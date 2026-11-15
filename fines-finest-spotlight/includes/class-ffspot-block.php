@@ -22,16 +22,24 @@ class FFSPOT_Block {
 	}
 
 	/**
-	 * Registers the block from block.json. Editor script translations are set up by
-	 * register_block_type() from the "textdomain" in block.json and come from language packs.
+	 * Registers the block from block.json and points its editor script to the bundled translations.
+	 *
+	 * WordPress up to 6.8 looks for script translations only in wp-content/languages/plugins
+	 * unless a path is given. Without it the German texts in /languages would be missing in the block editor.
 	 */
 	public static function register() {
-		register_block_type(
+		$block = register_block_type(
 			FFSPOT_DIR . 'blocks/spotlight',
 			array(
 				'render_callback' => array( __CLASS__, 'render' ),
 			)
 		);
+
+		if ( $block && ! empty( $block->editor_script_handles ) ) {
+			foreach ( $block->editor_script_handles as $handle ) {
+				wp_set_script_translations( $handle, 'fines-finest-spotlight', FFSPOT_DIR . 'languages' );
+			}
+		}
 	}
 
 	/**

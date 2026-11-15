@@ -1,7 +1,7 @@
 === Fines Finest Spotlight ===
 Contributors: finesfinest
 Tags: spotlight, featured, affiliate, seasonal, products
-Requires at least: 6.2
+Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
 Stable tag: 2.0.0
@@ -37,7 +37,7 @@ Each spotlight has a title, an image, a short text, a longer text behind a toggl
 * Get the image from a web address straight into your media library
 * Clears the page cache of WP Super Cache, W3 Total Cache, LiteSpeed Cache, WP Rocket and WP Fastest Cache when something changes, and once a day when a season starts or ends
 * No tracking, no external services, no "powered by"
-* Translation ready. A German translation is prepared and comes as a language pack from translate.wordpress.org
+* Translation ready, German translation available
 
 == Installation ==
 
@@ -105,7 +105,7 @@ Fines Finest Spotlight finds entries of the old type `tl_spotlight` and offers t
 
 = Is the plugin available in German? =
 
-Yes. The German translation is delivered as a language pack through translate.wordpress.org once it is approved there. Until then you can copy the files from the plugin's `languages` folder into `wp-content/languages/plugins/`. WordPress loads them from there, and the language pack replaces them later.
+Yes. A German translation exists and is maintained by the author. In the WordPress.org directory it is delivered as a language pack once it has been approved on translate.wordpress.org.
 
 = What gets deleted when I remove the plugin? =
 
@@ -132,7 +132,7 @@ Nothing, unless you turn on "Remove all data" under Spotlights → Settings befo
 * Partner link flag per entry with rel="sponsored" and an optional label.
 * Cache flushing for five caching plugins and a daily check for season changes.
 * Migration from TL Spotlight.
-* Translation ready. A German translation is prepared and comes as a language pack from translate.wordpress.org.
+* Translation ready, German translation available.
 
 == Upgrade Notice ==
 

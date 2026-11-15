@@ -4,7 +4,7 @@
  * Plugin URI:        https://fines-finest.com/entwicklungen/
  * Description:       Put products, offers or anything else in the spotlight for a while. Mark an entry as current, set an optional date range and show it with a block or shortcode. What is no longer current moves to the review section by itself.
  * Version:           2.0.0
- * Requires at least: 6.2
+ * Requires at least: 6.8
  * Requires PHP:      7.4
  * Author:            Fines Finest
  * Author URI:        https://fines-finest.com/
@@ -45,7 +45,7 @@ final class FFSPOT_Plugin {
 	 * Wires everything up. Runs on plugins_loaded.
 	 */
 	public static function init() {
-		// No load_plugin_textdomain(): translations arrive as language packs from translate.wordpress.org.
+		// No load_plugin_textdomain(): WordPress loads translations by itself, language packs always and bundled files in /languages since 6.8.
 		FFSPOT_Post_Type::init();
 		FFSPOT_Render::init();
 		FFSPOT_Block::init();
