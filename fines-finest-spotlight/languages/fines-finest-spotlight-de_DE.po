@@ -4,8 +4,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Fines Finest Spotlight 2.1.0\n"
 "Report-Msgid-Bugs-To: https://fines-finest.com/\n"
-"POT-Creation-Date: 2026-11-28T13:12:21+00:00\n"
-"PO-Revision-Date: 2026-11-28 13:12+0000\n"
+"POT-Creation-Date: 2026-11-28T13:19:07+00:00\n"
+"PO-Revision-Date: 2026-11-28 13:19+0000\n"
 "Last-Translator: Fines Finest <fine@fines-finest.com>\n"
 "Language-Team: Deutsch\n"
 "Language: de_DE\n"
@@ -23,8 +23,8 @@ msgstr "Fines Finest Spotlight"
 
 #. Plugin URI of the plugin
 #: fines-finest-spotlight.php
-msgid "https://fines-finest.com/entwicklungen/"
-msgstr "https://fines-finest.com/entwicklungen/"
+msgid "https://github.com/FinesFinest/fines-finest-spotlight"
+msgstr "https://github.com/FinesFinest/fines-finest-spotlight"
 
 #. Description of the plugin
 #: fines-finest-spotlight.php

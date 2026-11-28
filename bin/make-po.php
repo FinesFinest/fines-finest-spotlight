@@ -10,7 +10,7 @@ $po_file  = __DIR__ . '/../fines-finest-spotlight/languages/fines-finest-spotlig
 // Key: msgid, or "context\x04msgid". Value: string, or array( singular, plural ).
 $de = array(
 	'Fines Finest Spotlight' => 'Fines Finest Spotlight',
-	'https://fines-finest.com/entwicklungen/' => 'https://fines-finest.com/entwicklungen/',
+	'https://github.com/FinesFinest/fines-finest-spotlight' => 'https://github.com/FinesFinest/fines-finest-spotlight',
 	'Put products, offers or anything else in the spotlight for a while. Mark an entry as current, set an optional date range and show it with a block or shortcode. What is no longer current moves to the review section by itself.' => 'Stell Produkte, Angebote oder anderes für eine Weile ins Spotlight. Setz einen Haken, gib optional einen Zeitraum an und zeig es per Block oder Shortcode. Was nicht mehr aktuell ist, wandert von selbst in den Rückblick.',
 	'Fines Finest' => 'Fines Finest',
 	'https://fines-finest.com/' => 'https://fines-finest.com/',
