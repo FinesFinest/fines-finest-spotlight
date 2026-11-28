@@ -39,6 +39,7 @@ Each spotlight has a title, an image, a short text, a longer text behind a toggl
 * A reminder in the backend before a spotlight ends and nothing would be current afterwards
 * A note for logged-in editors on the website where an empty spotlight section sits. Visitors never see it
 * A shortcode builder on the settings page: choose, copy, paste
+* A quick form: title, text, image, link and dates of a spotlight on one plain page, without the editor
 * Get the image from a web address straight into your media library
 * Clears the page cache of WP Super Cache, W3 Total Cache, LiteSpeed Cache, WP Rocket and WP Fastest Cache when something changes, and once a day when a season starts or ends
 * No tracking, no "powered by", no connection to any service of the author
@@ -48,7 +49,7 @@ Each spotlight has a title, an image, a short text, a longer text behind a toggl
 
 1. Upload the plugin folder to `/wp-content/plugins/` or install it from the Plugins page.
 2. Activate it.
-3. Go to Spotlights → Add new and create your first entry.
+3. Go to Spotlights → Quick add and create your first entry. For longer texts with blocks use Spotlights → Add new.
 4. Put the "Spotlight" block on a page, or use the shortcode `[fines_finest_spotlight]`.
 5. Choose styling and texts under Spotlights → Settings.
 
@@ -132,6 +133,7 @@ Nothing, unless you turn on "Remove all data" under Spotlights → Settings befo
 4. The edit screen with the spotlight settings box.
 5. The settings page.
 6. The shortcode builder.
+7. The quick form.
 
 == Changelog ==
 
@@ -142,6 +144,7 @@ Nothing, unless you turn on "Remove all data" under Spotlights → Settings befo
 * New: reminder in the list and on the dashboard before a spotlight ends, with a clear warning when nothing would be current afterwards.
 * New: logged-in editors see a note on the website where a spotlight section is empty. Visitors see nothing.
 * New: shortcode builder on the settings page.
+* New: quick form under Spotlights → Quick add to create or change a spotlight on one page.
 * New: notices of the plugin appear in the block editor right after saving.
 * Improved: settings page with tabs, status as colored labels in the list, tidier edit box.
 * Improved: stricter escaping and input handling in the backend.

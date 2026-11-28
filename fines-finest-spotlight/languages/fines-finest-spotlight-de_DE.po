@@ -4,8 +4,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Fines Finest Spotlight 2.1.0\n"
 "Report-Msgid-Bugs-To: https://fines-finest.com/\n"
-"POT-Creation-Date: 2026-11-28T12:43:01+00:00\n"
-"PO-Revision-Date: 2026-11-28 12:43+0000\n"
+"POT-Creation-Date: 2026-11-28T13:05:01+00:00\n"
+"PO-Revision-Date: 2026-11-28 13:05+0000\n"
 "Last-Translator: Fines Finest <fine@fines-finest.com>\n"
 "Language-Team: Deutsch\n"
 "Language: de_DE\n"
@@ -48,51 +48,63 @@ msgid "Spotlight settings"
 msgstr "Spotlight-Einstellungen"
 
 #: includes/class-ffspot-admin.php:133
+#: includes/class-ffspot-quick.php:238
 msgid "Visibility"
 msgstr "Sichtbarkeit"
 
 #: includes/class-ffspot-admin.php:137
+#: includes/class-ffspot-quick.php:240
 msgid "Currently in the spotlight"
 msgstr "Aktuell im Spotlight"
 
 #: includes/class-ffspot-admin.php:139
+#: includes/class-ffspot-quick.php:241
 msgid "Checked: shown among the current spotlights. Unchecked: shown in the review of earlier spotlights."
 msgstr "Mit Haken: erscheint bei den aktuellen Spotlights. Ohne Haken: erscheint im Rückblick."
 
 #: includes/class-ffspot-admin.php:144
+#: includes/class-ffspot-quick.php:245
 msgid "From"
 msgstr "Von"
 
 #: includes/class-ffspot-admin.php:148
+#: includes/class-ffspot-quick.php:249
 msgid "Until"
 msgstr "Bis"
 
 #: includes/class-ffspot-admin.php:152
+#: includes/class-ffspot-quick.php:253
 msgid "Optional. With dates the entry goes live on the start date and moves to the review the day after the end date. Dates follow the timezone of your website."
 msgstr "Optional. Mit Datum geht der Eintrag am Starttag live und wandert am Tag nach dem Enddatum in den Rückblick. Die Daten folgen der Zeitzone deiner Website."
 
 #: includes/class-ffspot-admin.php:156
+#: includes/class-ffspot-quick.php:268
 msgid "Button"
 msgstr "Button"
 
 #: includes/class-ffspot-admin.php:158
+#: includes/class-ffspot-quick.php:270
 msgid "Link"
 msgstr "Link"
 
 #: includes/class-ffspot-admin.php:160
+#: includes/class-ffspot-quick.php:272
 msgid "Where the button leads: a shop, an offer, a booking page or a post."
 msgstr "Wohin der Button führt: Shop, Angebot, Buchungsseite oder Beitrag."
 
 #: includes/class-ffspot-admin.php:163
+#: includes/class-ffspot-quick.php:275
 #: includes/class-ffspot-settings.php:236
 msgid "Button text"
 msgstr "Button-Text"
 
 #: includes/class-ffspot-admin.php:169
+#: includes/class-ffspot-quick.php:279
 msgid "Partner link (advertising)"
 msgstr "Partnerlink (Werbung)"
 
 #: includes/class-ffspot-admin.php:171
+#: includes/class-ffspot-quick.php:280
 msgid "Adds rel=\"sponsored\" to the link and shows the label from the settings. Leave it unchecked for links to your own pages."
 msgstr "Setzt rel=\"sponsored\" auf den Link und zeigt das Label aus den Einstellungen. Für Links auf deine eigenen Seiten lass den Haken weg."
 
@@ -108,6 +120,7 @@ msgstr "Kleinere Zahl zuerst. Gleiche Zahl: neueste zuerst."
 
 #: includes/class-ffspot-admin.php:186
 #: includes/class-ffspot-admin.php:383
+#: includes/class-ffspot-quick.php:215
 msgid "Image"
 msgstr "Bild"
 
@@ -163,6 +176,7 @@ msgstr[0] "endet in %d Tag"
 msgstr[1] "endet in %d Tagen"
 
 #: includes/class-ffspot-admin.php:305
+#: includes/class-ffspot-quick.php:410
 msgid "The end date is before the start date. The entry is saved, but it will never be current this way."
 msgstr "Das Enddatum liegt vor dem Startdatum. Der Eintrag ist gespeichert, wird so aber nie aktuell."
 
@@ -218,6 +232,9 @@ msgstr "Ins Spotlight stellen"
 #: includes/class-ffspot-admin.php:705
 #: includes/class-ffspot-admin.php:767
 #: includes/class-ffspot-migration.php:145
+#: includes/class-ffspot-quick.php:160
+#: includes/class-ffspot-quick.php:306
+#: includes/class-ffspot-quick.php:309
 msgid "You are not allowed to do this."
 msgstr "Das darfst du nicht."
 
@@ -298,8 +315,8 @@ msgid "Create an entry under %s. Give it a title, a short text and an image."
 msgstr "Leg unter %s einen Eintrag an. Gib ihm Titel, Kurztext und Bild."
 
 #: includes/class-ffspot-admin.php:741
-msgid "Spotlights → Add new"
-msgstr "Spotlights → Neu hinzufügen"
+msgid "Spotlights → Quick add"
+msgstr "Spotlights → Schnell anlegen"
 
 #: includes/class-ffspot-admin.php:745
 msgid "Put the \"Spotlight\" block on a page. Without the block editor use the shortcode [fines_finest_spotlight]."
@@ -539,6 +556,158 @@ msgstr "Zurück zu den Kategorien"
 #: includes/class-ffspot-post-type.php:105
 msgid "Group spotlights, for example by brand, topic or season. The block and shortcode can filter by category."
 msgstr "Gruppiere Spotlights, zum Beispiel nach Marke, Thema oder Saison. Block und Shortcode können nach Kategorie filtern."
+
+#: includes/class-ffspot-quick.php:47
+#: includes/class-ffspot-quick.php:48
+#: includes/class-ffspot-quick.php:179
+msgid "Quick add"
+msgstr "Schnell anlegen"
+
+#: includes/class-ffspot-quick.php:66
+msgid "Quick form"
+msgstr "Schnellformular"
+
+#: includes/class-ffspot-quick.php:179
+msgid "Change spotlight"
+msgstr "Spotlight ändern"
+
+#: includes/class-ffspot-quick.php:180
+msgid "Everything for one spotlight on one page. Fill in what you have, only the title is required."
+msgstr "Alles für ein Spotlight auf einer Seite. Füll aus, was du hast, Pflicht ist nur der Titel."
+
+#: includes/class-ffspot-quick.php:190
+msgid "What it is about"
+msgstr "Worum es geht"
+
+#: includes/class-ffspot-quick.php:192
+msgid "Title"
+msgstr "Titel"
+
+#: includes/class-ffspot-quick.php:192
+msgid "(required)"
+msgstr "(Pflicht)"
+
+#: includes/class-ffspot-quick.php:196
+msgid "Short text"
+msgstr "Kurztext"
+
+#: includes/class-ffspot-quick.php:198
+msgid "One or two sentences. Always visible on the card."
+msgstr "Ein oder zwei Sätze. Steht immer sichtbar auf der Karte."
+
+#: includes/class-ffspot-quick.php:202
+msgid "More details"
+msgstr "Mehr Details"
+
+#: includes/class-ffspot-quick.php:204
+msgid "Optional. Visitors open this text with a click on the card. An empty line starts a new paragraph."
+msgstr "Optional. Besucher*innen klappen diesen Text auf der Karte per Klick auf. Eine Leerzeile beginnt einen neuen Absatz."
+
+#: includes/class-ffspot-quick.php:208
+msgid "The longer text of this spotlight was written in the editor with blocks. It stays as it is. Change it in the editor."
+msgstr "Der längere Text dieses Spotlights wurde im Editor mit Blöcken geschrieben. Er bleibt, wie er ist. Ändere ihn im Editor."
+
+#: includes/class-ffspot-quick.php:209
+msgid "Open the editor"
+msgstr "Editor öffnen"
+
+#: includes/class-ffspot-quick.php:216
+msgid "Choose the spotlight image"
+msgstr "Spotlight-Bild wählen"
+
+#: includes/class-ffspot-quick.php:216
+msgid "Use this image"
+msgstr "Dieses Bild nehmen"
+
+#: includes/class-ffspot-quick.php:221
+msgid "Choose or upload an image"
+msgstr "Bild wählen oder hochladen"
+
+#: includes/class-ffspot-quick.php:222
+msgid "Remove the image"
+msgstr "Bild entfernen"
+
+#: includes/class-ffspot-quick.php:225
+msgid "Or get the image from a web address"
+msgstr "Oder Bild von einer Webadresse holen"
+
+#: includes/class-ffspot-quick.php:227
+msgid "Link to a .jpg, .png or .webp file. On save it is copied into your media library. Only used when no image is chosen above."
+msgstr "Link zu einer .jpg-, .png- oder .webp-Datei. Beim Speichern landet sie in deiner Mediathek. Gilt nur, wenn oben kein Bild gewählt ist."
+
+#: includes/class-ffspot-quick.php:230
+msgid "Your account may not upload files. Someone with more rights can add the image."
+msgstr "Dein Konto darf keine Dateien hochladen. Jemand mit mehr Rechten kann das Bild ergänzen."
+
+#: includes/class-ffspot-quick.php:256
+#: includes/class-ffspot-settings.php:484
+#: blocks/spotlight/index.js:58
+msgid "Category"
+msgstr "Kategorie"
+
+#: includes/class-ffspot-quick.php:258
+msgid "No category"
+msgstr "Keine Kategorie"
+
+#: includes/class-ffspot-quick.php:287
+msgid "Save"
+msgstr "Speichern"
+
+#: includes/class-ffspot-quick.php:287
+msgid "Publish"
+msgstr "Veröffentlichen"
+
+#: includes/class-ffspot-quick.php:288
+msgid "Take offline (draft)"
+msgstr "Offline nehmen (Entwurf)"
+
+#: includes/class-ffspot-quick.php:288
+msgid "Save as draft"
+msgstr "Als Entwurf speichern"
+
+#: includes/class-ffspot-quick.php:289
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: includes/class-ffspot-quick.php:331
+msgid "Nothing was saved: the spotlight needs a title."
+msgstr "Nichts gespeichert: Das Spotlight braucht einen Titel."
+
+#. translators: %s: error message from WordPress
+#: includes/class-ffspot-quick.php:362
+#, php-format
+msgid "The spotlight could not be saved: %s"
+msgstr "Das Spotlight konnte nicht gespeichert werden: %s"
+
+#. translators: %s: title of the spotlight
+#: includes/class-ffspot-quick.php:395
+#, php-format
+msgid "\"%s\" is saved and waits for review. Your account may not publish."
+msgstr "„%s“ ist gespeichert und wartet auf Freigabe. Dein Konto darf nicht veröffentlichen."
+
+#. translators: %s: title of the spotlight
+#: includes/class-ffspot-quick.php:398
+#, php-format
+msgid "\"%s\" is saved as a draft. It is not on your website yet."
+msgstr "„%s“ ist als Entwurf gespeichert. Es steht noch nicht auf deiner Website."
+
+#. translators: %s: title of the spotlight
+#: includes/class-ffspot-quick.php:401
+#, php-format
+msgid "\"%s\" is saved and in the spotlight."
+msgstr "„%s“ ist gespeichert und steht im Spotlight."
+
+#. translators: 1: title of the spotlight, 2: date
+#: includes/class-ffspot-quick.php:404
+#, php-format
+msgid "\"%1$s\" is saved. It shows up from %2$s."
+msgstr "„%1$s“ ist gespeichert. Es erscheint ab dem %2$s."
+
+#. translators: %s: title of the spotlight
+#: includes/class-ffspot-quick.php:407
+#, php-format
+msgid "\"%s\" is saved and in the review of earlier spotlights."
+msgstr "„%s“ ist gespeichert und steht im Rückblick."
 
 #. translators: date format for month and year, see https://www.php.net/manual/datetime.format.php
 #: includes/class-ffspot-render.php:400
@@ -847,11 +1016,6 @@ msgstr "Was gezeigt wird"
 #: blocks/spotlight/index.js:52
 msgid "Current spotlights"
 msgstr "Aktuelle Spotlights"
-
-#: includes/class-ffspot-settings.php:484
-#: blocks/spotlight/index.js:58
-msgid "Category"
-msgstr "Kategorie"
 
 #: includes/class-ffspot-settings.php:495
 msgid "How many at most"

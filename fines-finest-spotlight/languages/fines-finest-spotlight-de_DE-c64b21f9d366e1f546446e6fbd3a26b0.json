@@ -1,5 +1,5 @@
 {
-    "translation-revision-date": "2026-11-28 12:43+0000",
+    "translation-revision-date": "2026-11-28 13:05+0000",
     "generator": "WP-CLI\/2.12.0",
     "source": "blocks\/spotlight\/index.js",
     "domain": "messages",
@@ -13,14 +13,14 @@
             "All categories": [
                 "Alle Kategorien"
             ],
+            "Category": [
+                "Kategorie"
+            ],
             "What to show": [
                 "Was gezeigt wird"
             ],
             "Current spotlights": [
                 "Aktuelle Spotlights"
-            ],
-            "Category": [
-                "Kategorie"
             ],
             "Show heading and intro": [
                 "\u00dcberschrift und Einleitung zeigen"

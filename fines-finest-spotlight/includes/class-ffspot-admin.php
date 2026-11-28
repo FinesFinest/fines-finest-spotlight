@@ -318,7 +318,7 @@ class FFSPOT_Admin {
 	 * @param int    $post_id Post ID.
 	 * @param string $url     Image URL.
 	 */
-	private static function sideload_image( $post_id, $url ) {
+	public static function sideload_image( $post_id, $url ) {
 		if ( ! current_user_can( 'upload_files' ) ) {
 			self::add_notice( 'error', __( 'The image was not loaded: your account may not upload files.', 'fines-finest-spotlight' ) );
 			return;
@@ -641,7 +641,7 @@ class FFSPOT_Admin {
 		}
 
 		$hide_url = wp_nonce_url( admin_url( 'admin-post.php?action=ffspot_hide_reminder&sig=' . $signature ), 'ffspot_hide_reminder' );
-		$new_url  = admin_url( 'post-new.php?post_type=' . FFSPOT_POST_TYPE );
+		$new_url  = FFSPOT_Quick::url();
 		$list_url = admin_url( 'edit.php?post_type=' . FFSPOT_POST_TYPE );
 		?>
 		<div class="notice notice-<?php echo esc_attr( $gap ? 'warning' : 'info' ); ?> ffspot-reminder">
@@ -738,7 +738,7 @@ class FFSPOT_Admin {
 					printf(
 						/* translators: %s: link to "Add new spotlight" */
 						esc_html__( 'Create an entry under %s. Give it a title, a short text and an image.', 'fines-finest-spotlight' ),
-						'<a href="' . esc_url( admin_url( 'post-new.php?post_type=' . FFSPOT_POST_TYPE ) ) . '">' . esc_html__( 'Spotlights → Add new', 'fines-finest-spotlight' ) . '</a>'
+						'<a href="' . esc_url( FFSPOT_Quick::url() ) . '">' . esc_html__( 'Spotlights → Quick add', 'fines-finest-spotlight' ) . '</a>'
 					);
 					?>
 				</li>

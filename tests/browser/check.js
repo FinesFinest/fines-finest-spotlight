@@ -320,8 +320,63 @@ async function admin( browser ) {
 	await leer.screenshot( { path: `${ SHOTS }/frontend-editor-hint.png`, fullPage: true } );
 	await leer.close();
 
-	// Toggle in the list.
+	// Quick form: create, see it on the website, change it.
 	const list = BASE + '/wp-admin/edit.php?post_type=ffspot_item';
+	const quick = list + '&page=ffspot-quick';
+	await page.goto( quick );
+	check( 'quick form: page', await page.locator( 'h1:has-text("Quick add")' ).count() === 1 && await page.locator( '#adminmenu a:has-text("Quick add")' ).count() === 1 );
+	check( 'quick form: current checked by default', await page.isChecked( 'input[name="ffspot_q_current"]' ) );
+	check( 'quick form: media button shown with JavaScript', await page.locator( '[data-ffspot-media-choose]' ).isVisible() );
+	await page.screenshot( { path: `${ SHOTS }/admin-quick.png`, fullPage: true } );
+	await page.fill( '#ffspot_q_excerpt', 'Bleibt stehen, auch wenn der Titel fehlt.' );
+	await page.evaluate( () => document.getElementById( 'ffspot_q_title' ).removeAttribute( 'required' ) );
+	await Promise.all( [ page.waitForNavigation(), page.click( 'button[name="ffspot_q_status"][value="publish"]' ) ] );
+	check( 'quick form: refuses without a title and keeps the text', await page.locator( '.notice-error' ).filter( { hasText: 'needs a title' } ).count() === 1 && ( await page.inputValue( '#ffspot_q_excerpt' ) ) === 'Bleibt stehen, auch wenn der Titel fehlt.' );
+	await page.fill( '#ffspot_q_title', 'Schnell & "einfach" <b>angelegt</b>' );
+	await page.fill( '#ffspot_q_excerpt', 'Kurztext aus dem Schnellformular.' );
+	await page.fill( '#ffspot_q_content', 'Erster Absatz.\n\nZweiter Absatz.<script>alert(1)</script>' );
+	await page.fill( '#ffspot_q_link', 'https://example.com/schnell' );
+	await page.fill( '#ffspot_q_button', 'Los' );
+	await page.selectOption( '#ffspot_q_category', { label: 'Angebote' } );
+	await page.fill( '#ffspot_q_image_url', BASE + '/wp-content/uploads/test-sideload.png' );
+	await Promise.all( [ page.waitForNavigation(), page.click( 'button[name="ffspot_q_status"][value="publish"]' ) ] );
+	check( 'quick form: saved, back in the list with notices', page.url().includes( 'edit.php' ) && await page.locator( '.notice-success' ).filter( { hasText: 'is saved and in the spotlight' } ).count() === 1 && await page.locator( '.notice-success' ).filter( { hasText: 'added to the media library' } ).count() === 1 );
+	const quickId = wp( 'post list --post_type=ffspot_item --orderby=ID --order=DESC --posts_per_page=1 --field=ID' );
+	check( 'quick form: title stored without markup', wp( `post get ${ quickId } --field=post_title` ) === 'Schnell & "einfach" angelegt', wp( `post get ${ quickId } --field=post_title` ) );
+	check( 'quick form: script removed from the text', ! wp( `post get ${ quickId } --field=post_content` ).includes( '<script' ) );
+	check( 'quick form: meta, category and image stored', wp( `post meta get ${ quickId } _ffspot_link` ) === 'https://example.com/schnell' && wp( `post meta get ${ quickId } _ffspot_current` ) === '1' && wp( `post term list ${ quickId } ffspot_category --field=slug` ) === 'angebote' && wp( `post meta get ${ quickId } _thumbnail_id` ) !== '' );
+	const quickFront = await context.newPage();
+	wp( `post create --post_type=page --post_status=publish --post_title=Schnelltest --post_name=schnelltest --post_content='[fines_finest_spotlight category="angebote" limit="10"]' --porcelain` );
+	await quickFront.goto( BASE + '/schnelltest/', { waitUntil: 'networkidle' } );
+	const quickCard = quickFront.locator( '.ffspot-card', { hasText: 'Schnell &' } );
+	check( 'quick form: card on the website with image, paragraphs and button', await quickCard.count() === 1 && await quickCard.locator( 'img' ).count() === 1 && await quickCard.locator( '.ffspot-content p' ).count() === 2 && ( await quickCard.locator( '.ffspot-button' ).innerText() ) === 'Los' );
+	await quickFront.close();
+	await page.goto( list + '&s=einfach' );
+	await page.hover( '#the-list tr' );
+	await Promise.all( [ page.waitForNavigation(), page.click( '#the-list .ffspot_quick a' ) ] );
+	check( 'quick form: opens an existing entry with its values', await page.locator( 'h1:has-text("Change spotlight")' ).count() === 1 && ( await page.inputValue( '#ffspot_q_button' ) ) === 'Los' && await page.locator( '.ffspot-quick-preview img' ).count() === 1 && ( await page.inputValue( '#ffspot_q_content' ) ).includes( 'Zweiter Absatz.' ) );
+	await page.screenshot( { path: `${ SHOTS }/admin-quick-edit.png`, fullPage: true } );
+	await page.uncheck( 'input[name="ffspot_q_current"]' );
+	await page.click( '[data-ffspot-media-remove]' );
+	await Promise.all( [ page.waitForNavigation(), page.click( 'button[name="ffspot_q_status"][value="publish"]' ) ] );
+	check( 'quick form: change saved (review, image removed)', await page.locator( '.notice-success' ).filter( { hasText: 'in the review of earlier spotlights' } ).count() === 1 && wp( `post meta get ${ quickId } _ffspot_current` ) === '0' && wp( `post meta list ${ quickId } --keys=_thumbnail_id --format=count` ) === '0' );
+	const blockId = wp( 'post list --post_type=ffspot_item --name=body-define --field=ID' );
+	const before = wp( `post get ${ blockId } --field=post_content` );
+	await page.goto( quick + '&post=' + blockId );
+	check( 'quick form: block text is not offered for editing', await page.locator( '#ffspot_q_content' ).count() === 0 && await page.locator( '.ffspot-quick-note' ).count() === 1 );
+	await Promise.all( [ page.waitForNavigation(), page.click( 'button[name="ffspot_q_status"][value="publish"]' ) ] );
+	check( 'quick form: block text untouched after saving', wp( `post get ${ blockId } --field=post_content` ) === before );
+	const forgedQuick = await page.request.post( BASE + '/wp-admin/admin-post.php', { form: { action: 'ffspot_quick_save', ffspot_q_post: '0', ffspot_q_title: 'Ohne Nonce', ffspot_q_nonce: 'abc' } } );
+	check( 'quick form: refused without a valid nonce', forgedQuick.status() === 403 && wp( 'post list --post_type=ffspot_item --s="Ohne Nonce" --format=count' ) === '0', 'status ' + forgedQuick.status() );
+	await page.setViewportSize( { width: 390, height: 900 } );
+	await page.goto( quick );
+	const quickOver = await page.evaluate( () => Array.from( document.querySelectorAll( '.ffspot-quick *' ) ).filter( ( el ) => el.offsetParent && el.getBoundingClientRect().right > window.innerWidth + 1 ).length );
+	check( 'quick form @390 nothing overflows', quickOver === 0, quickOver + ' elements' );
+	await page.screenshot( { path: `${ SHOTS }/admin-quick-390.png`, fullPage: true } );
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	wp( `post delete ${ quickId } --force` );
+
+	// Toggle in the list.
 	const herbst = wp( 'post list --post_type=ffspot_item --name=herbst-paket --field=ID' );
 	wp( `post meta update ${ herbst } _ffspot_from ${ day( -60 ) }` );
 	wp( `post meta update ${ herbst } _ffspot_until ${ day( -30 ) }` );
@@ -378,6 +433,7 @@ async function german( browser ) {
 	check( 'builder in German', await page.locator( 'text=Dein Shortcode' ).count() === 1 && await page.locator( '[data-ffspot-copy]:has-text("Kopieren")' ).count() === 1 );
 	await page.screenshot( { path: `${ SHOTS }/admin-settings-builder-de.png`, fullPage: true } );
 	await page.goto( BASE + '/wp-admin/edit.php?post_type=ffspot_item' );
+	check( 'quick form in German', await page.locator( '#adminmenu a:has-text("Schnell anlegen")' ).count() === 1 );
 	check( 'toggle in German', await page.locator( '.ffspot-toggle:has-text("In den Rückblick verschieben")' ).count() >= 1 );
 	check( 'list in German', await page.locator( 'th#ffspot_status:has-text("Status")' ).count() === 1 && await page.locator( 'th#ffspot_period:has-text("Zeitraum")' ).count() === 1 );
 	await page.goto( BASE + '/wp-admin/post-new.php?post_type=page' );

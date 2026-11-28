@@ -34,6 +34,7 @@ require_once FFSPOT_DIR . 'includes/class-ffspot-render.php';
 require_once FFSPOT_DIR . 'includes/class-ffspot-block.php';
 require_once FFSPOT_DIR . 'includes/class-ffspot-cache.php';
 require_once FFSPOT_DIR . 'includes/class-ffspot-admin.php';
+require_once FFSPOT_DIR . 'includes/class-ffspot-quick.php';
 require_once FFSPOT_DIR . 'includes/class-ffspot-migration.php';
 
 /**
@@ -55,6 +56,7 @@ final class FFSPOT_Plugin {
 
 		if ( is_admin() ) {
 			FFSPOT_Admin::init();
+			FFSPOT_Quick::init();
 			FFSPOT_Migration::init();
 		}
 	}
