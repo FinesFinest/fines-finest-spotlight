@@ -36,21 +36,38 @@ class FFSPOT_Render {
 	}
 
 	/**
-	 * Accent color and radius as CSS variables. Only with full plugin styling.
+	 * Settings as CSS variables: width and side space with any plugin layout,
+	 * accent color and radius only with full plugin styling.
 	 *
 	 * @return string
 	 */
 	public static function inline_css() {
-		if ( 'plugin' !== FFSPOT_Settings::get( 'design' ) ) {
+		$design = FFSPOT_Settings::get( 'design' );
+		if ( 'none' === $design ) {
 			return '';
 		}
-		$accent = sanitize_hex_color( (string) FFSPOT_Settings::get( 'accent' ) );
-		if ( ! $accent ) {
-			$accent = '#1d4ed8';
+		$vars = array();
+
+		$max_width = absint( FFSPOT_Settings::get( 'max_width' ) );
+		if ( $max_width > 0 ) {
+			$vars[] = '--ffspot-max-width:' . $max_width . 'px';
 		}
-		$radius = absint( FFSPOT_Settings::get( 'radius' ) );
-		$text   = self::is_light_color( $accent ) ? '#111827' : '#ffffff';
-		return '.ffspot{--ffspot-accent:' . $accent . ';--ffspot-accent-text:' . $text . ';--ffspot-radius:' . $radius . 'px}';
+		$padding = absint( FFSPOT_Settings::get( 'side_padding' ) );
+		if ( $padding > 0 ) {
+			$vars[] = '--ffspot-pad:' . $padding . 'px';
+		}
+
+		if ( 'plugin' === $design ) {
+			$accent = sanitize_hex_color( (string) FFSPOT_Settings::get( 'accent' ) );
+			if ( ! $accent ) {
+				$accent = '#1d4ed8';
+			}
+			$vars[] = '--ffspot-accent:' . $accent;
+			$vars[] = '--ffspot-accent-text:' . ( self::is_light_color( $accent ) ? '#111827' : '#ffffff' );
+			$vars[] = '--ffspot-radius:' . absint( FFSPOT_Settings::get( 'radius' ) ) . 'px';
+		}
+
+		return $vars ? '.ffspot{' . implode( ';', $vars ) . '}' : '';
 	}
 
 	/**
@@ -176,7 +193,10 @@ class FFSPOT_Render {
 		$items = FFSPOT_Query::get_items( $a['view'], $a['category'], $a['limit'] );
 
 		if ( ! $items ) {
-			return ( 'preview' === $context ) ? self::preview_notice( $a ) : '';
+			if ( 'preview' === $context ) {
+				return self::preview_notice( $a );
+			}
+			return self::editor_hint( $a );
 		}
 
 		self::enqueue_style();
@@ -248,6 +268,13 @@ class FFSPOT_Render {
 		$classes = array( 'ffspot-button' );
 		if ( '' !== $modifier ) {
 			$classes[] = $modifier;
+		}
+		if ( FFSPOT_Settings::get( 'button_theme' ) ) {
+			// The standard class themes style buttons with. The modifier switches the plugin's own button look off.
+			$classes[] = 'ffspot-button--theme';
+			if ( 'ffspot-button--text' !== $modifier ) {
+				$classes[] = 'wp-element-button';
+			}
 		}
 		$extra = FFSPOT_Settings::get( 'class_button' );
 		if ( '' !== $extra ) {
@@ -392,6 +419,49 @@ class FFSPOT_Render {
 		$content = do_shortcode( $content );
 		$content = wp_filter_content_tags( $content );
 		return $content;
+	}
+
+	/**
+	 * A hint on the website for people who can edit, when a spotlight has nothing to show.
+	 * Visitors get nothing. Cached pages are safe: caching plugins do not cache for logged-in users by default.
+	 *
+	 * @param array $a Normalized attributes.
+	 * @return string
+	 */
+	private static function editor_hint( $a ) {
+		if ( is_admin() || is_feed() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+			return '';
+		}
+		if ( ! is_user_logged_in() || ! current_user_can( 'edit_posts' ) ) {
+			return '';
+		}
+		/**
+		 * Filters whether logged-in editors see a hint where an empty spotlight would be.
+		 *
+		 * @param bool  $show Show the hint.
+		 * @param array $a    Normalized attributes.
+		 */
+		if ( ! apply_filters( 'ffspot_show_editor_hint', true, $a ) ) {
+			return '';
+		}
+
+		if ( FFSPOT_Query::ARCHIVE === $a['view'] ) {
+			$text = __( 'Here is a spotlight section for earlier spotlights. It is empty right now, so visitors see nothing at this place.', 'fines-finest-spotlight' );
+		} else {
+			$text = __( 'Here is a spotlight section. Nothing is current right now, so visitors see nothing at this place.', 'fines-finest-spotlight' );
+		}
+		if ( '' !== $a['category'] ) {
+			/* translators: %s: category slugs */
+			$text .= ' ' . sprintf( __( 'Category filter: %s.', 'fines-finest-spotlight' ), $a['category'] );
+		}
+
+		// Inline styles on purpose: the hint must be readable even when the plugin stylesheet is switched off.
+		$html  = '<div class="ffspot-editor-hint" style="margin:16px auto;padding:12px 16px;max-width:720px;border:1px dashed #8c8f94;border-radius:6px;background:#fff;color:#1d2327;font:14px/1.5 -apple-system,BlinkMacSystemFont,\'Segoe UI\',sans-serif;text-align:left">';
+		$html .= '<strong>' . esc_html__( 'Spotlight', 'fines-finest-spotlight' ) . '</strong> · ' . esc_html( $text );
+		$html .= ' <a style="color:#2271b1;text-decoration:underline" href="' . esc_url( admin_url( 'edit.php?post_type=' . FFSPOT_POST_TYPE ) ) . '">' . esc_html__( 'Open the spotlights', 'fines-finest-spotlight' ) . '</a>';
+		$html .= '<br><span style="color:#50575e">' . esc_html__( 'Only you see this note because you are logged in.', 'fines-finest-spotlight' ) . '</span>';
+		$html .= '</div>';
+		return $html;
 	}
 
 	/**

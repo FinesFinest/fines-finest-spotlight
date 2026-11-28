@@ -4,12 +4,29 @@
  */
 const { chromium } = require( 'playwright' );
 const fs = require( 'fs' );
+const { execSync } = require( 'child_process' );
 
 const BASE = process.env.WP_TEST_URL || 'http://127.0.0.1:8080';
 const SHOTS = process.env.SHOTS_DIR || '/home/user/wp-test/shots';
 const USER = 'admin';
 const PASS = 'admin-test-only';
 const WIDTHS = [ 360, 390, 768, 1280 ];
+const ROOT = process.env.WP_TEST_ROOT || '/home/user/wp-test';
+
+function wp( args ) {
+	return execSync( `php ${ ROOT }/wp-cli.phar --allow-root --path=${ ROOT }/wp ${ args }`, { encoding: 'utf8' } ).trim();
+}
+function day( offset ) {
+	return wp( `eval 'echo FFSPOT_Query::add_days( wp_date( "Y-m-d" ), ${ offset } );'` );
+}
+async function tab( page, key ) {
+	await page.click( `.ffspot-tabs [data-ffspot-tab="${ key }"]` );
+	await page.waitForSelector( `[data-ffspot-panel="${ key }"]:not([hidden])` );
+}
+async function saveSettings( page ) {
+	await Promise.all( [ page.waitForNavigation(), page.click( '#submit' ) ] );
+	await page.waitForSelector( '.ffspot-settings.ffspot-js' );
+}
 
 let failures = 0;
 function check( name, ok, detail ) {
@@ -53,6 +70,7 @@ async function frontend( browser ) {
 				skin: document.querySelectorAll( '.ffspot--skin' ).length,
 				sponsored: document.querySelectorAll( '.ffspot-card a[rel~="sponsored"]' ).length,
 				labels: document.querySelectorAll( '.ffspot-label' ).length,
+				hints: document.querySelectorAll( '.ffspot-editor-hint' ).length,
 				overflowing: Array.from( document.querySelectorAll( '.ffspot *' ) ).filter( ( el ) => el.getBoundingClientRect().right > window.innerWidth + 1 ).length,
 			} ) );
 			const tag = slug + ' @' + width;
@@ -61,6 +79,7 @@ async function frontend( browser ) {
 			check( tag + ' cards = ' + expect.cards, data.cards === expect.cards, 'got ' + data.cards );
 			check( tag + ' section ' + ( expect.section ? 'present' : 'absent' ), expect.section ? data.sections > 0 : data.sections === 0, 'sections ' + data.sections );
 			check( tag + ' stylesheet ' + ( expect.section ? 'loaded' : 'not loaded' ), expect.section ? data.css : ! data.css );
+			check( tag + ' no editor hint for visitors', data.hints === 0, 'hints ' + data.hints );
 			if ( expect.more ) check( tag + ' archive link shown', data.more === 1, 'links ' + data.more );
 			if ( expect.anchor ) check( tag + ' anchor id', data.ids.includes( expect.anchor ), data.ids.join( ',' ) );
 			if ( expect.header === false ) check( tag + ' header hidden', data.headers === 0, 'headers ' + data.headers );
@@ -121,11 +140,19 @@ async function admin( browser ) {
 	await page.goto( BASE + '/wp-admin/edit.php?post_type=ffspot_item&page=ffspot-settings' );
 	check( 'settings page', await page.locator( 'h1:has-text("Spotlight settings")' ).count() === 1 );
 	await page.screenshot( { path: `${ SHOTS }/admin-settings.png`, fullPage: true } );
-	await page.selectOption( '#ffspot_design', 'layout' );
+	check( 'settings: five tabs', await page.locator( '.ffspot-tabs .nav-tab' ).count() === 5 );
+	check( 'settings: only one panel visible', await page.locator( '.ffspot-panel:visible' ).count() === 1 );
+	check( 'settings: three design cards', await page.locator( '.ffspot-choice' ).count() === 3 );
+	await page.check( 'input[name="ffspot_settings[design]"][value="layout"]' );
+	await tab( page, 'links' );
+	check( 'settings: links tab shows its panel', await page.locator( '#ffspot_partner_label' ).isVisible() && ! await page.locator( '.ffspot-choices' ).isVisible() );
 	await page.fill( '#ffspot_partner_label', 'Werbung' );
-	await Promise.all( [ page.waitForNavigation(), page.click( '#submit' ) ] );
+	await page.screenshot( { path: `${ SHOTS }/admin-settings-links.png`, fullPage: true } );
+	await saveSettings( page );
 	check( 'settings saved', await page.locator( '#setting-error-settings_updated, .notice-success').count() >= 1 );
-	const design = await page.inputValue( '#ffspot_design' );
+	check( 'settings: back on the tab that was open', await page.locator( '#ffspot_partner_label' ).isVisible(), page.url() );
+	await tab( page, 'design' );
+	const design = await page.locator( 'input[name="ffspot_settings[design]"]:checked' ).inputValue();
 	check( 'design = layout', design === 'layout', design );
 	const front = await context.newPage();
 	await front.goto( BASE + '/spotlight-3/', { waitUntil: 'networkidle' } );
@@ -138,18 +165,86 @@ async function admin( browser ) {
 	check( 'frontend without skin class', fdata.skin === 0 && fdata.layout === 1, JSON.stringify( fdata ) );
 	check( 'label on partner cards only', fdata.labels.length === fdata.sponsored && fdata.labels.length > 0 && fdata.labels[ 0 ] === 'Werbung', JSON.stringify( fdata ) );
 	await front.screenshot( { path: `${ SHOTS }/spotlight-3-layout-only-1280.png`, fullPage: true } );
-	await page.selectOption( '#ffspot_design', 'none' );
-	await Promise.all( [ page.waitForNavigation(), page.click( '#submit' ) ] );
+	await page.check( 'input[name="ffspot_settings[design]"][value="none"]' );
+	await saveSettings( page );
 	await front.goto( BASE + '/spotlight-3/', { waitUntil: 'networkidle' } );
 	const nocss = await front.evaluate( () => Array.from( document.styleSheets ).some( ( s ) => ( s.href || '' ).includes( 'frontend.css' ) ) );
 	check( 'design none: no stylesheet', ! nocss );
-	await page.selectOption( '#ffspot_design', 'plugin' );
+	await page.check( 'input[name="ffspot_settings[design]"][value="plugin"]' );
 	await page.fill( '#ffspot_accent', '#a85c6b' );
-	await Promise.all( [ page.waitForNavigation(), page.click( '#submit' ) ] );
+	await saveSettings( page );
 	await front.goto( BASE + '/spotlight-1/', { waitUntil: 'networkidle' } );
 	const accent = await front.evaluate( () => getComputedStyle( document.querySelector( '.ffspot' ) ).getPropertyValue( '--ffspot-accent' ).trim() );
 	check( 'accent color applied', accent === '#a85c6b', accent );
 	await front.screenshot( { path: `${ SHOTS }/spotlight-1-accent-1280.png`, fullPage: true } );
+
+	// Width, side space and buttons from the theme.
+	await page.fill( '#ffspot_max_width', '700' );
+	await page.fill( '#ffspot_side_padding', '24' );
+	await page.check( '#ffspot_button_theme' );
+	await saveSettings( page );
+	await front.setViewportSize( { width: 1280, height: 900 } );
+	await front.goto( BASE + '/spotlight-3/', { waitUntil: 'networkidle' } );
+	const box = await front.evaluate( () => {
+		const inner = document.querySelector( '.ffspot-inner' );
+		const style = getComputedStyle( inner );
+		const button = document.querySelector( '.ffspot-cta .ffspot-button' );
+		return {
+			content: Math.round( inner.clientWidth - parseFloat( style.paddingLeft ) - parseFloat( style.paddingRight ) ),
+			pad: style.paddingLeft,
+			classes: button.className,
+			border: getComputedStyle( button ).borderTopWidth,
+			scroll: document.documentElement.scrollWidth <= window.innerWidth + 1,
+		};
+	} );
+	check( 'max width applied', box.content <= 700 && box.content > 0, JSON.stringify( box ) );
+	check( 'side space applied', box.pad === '24px', box.pad );
+	check( 'theme button: standard class, no plugin look', box.classes.includes( 'wp-element-button' ) && box.classes.includes( 'ffspot-button--theme' ) && box.border !== '2px', JSON.stringify( box ) );
+	await front.screenshot( { path: `${ SHOTS }/spotlight-3-width-themebutton-1280.png`, fullPage: true } );
+	await front.setViewportSize( { width: 360, height: 800 } );
+	await front.goto( BASE + '/spotlight-3/', { waitUntil: 'networkidle' } );
+	check( 'side space: no horizontal scroll at 360', await front.evaluate( () => document.documentElement.scrollWidth <= window.innerWidth + 1 ) );
+	await front.setViewportSize( { width: 1280, height: 900 } );
+	await page.fill( '#ffspot_max_width', '0' );
+	await page.fill( '#ffspot_side_padding', '0' );
+	await page.uncheck( '#ffspot_button_theme' );
+	await saveSettings( page );
+
+	// Shortcode builder.
+	await tab( page, 'builder' );
+	check( 'builder: save button hidden', ! await page.locator( '#submit' ).isVisible() );
+	check( 'builder: plain shortcode by default', ( await page.locator( '[data-ffspot-output]' ).innerText() ) === '[fines_finest_spotlight]' );
+	await page.fill( '#ffspot_b_archive_url', '/spotlight-rueckblick/' );
+	check( 'builder: archive link for current view', ( await page.locator( '[data-ffspot-output]' ).innerText() ) === '[fines_finest_spotlight archive_url="/spotlight-rueckblick/"]' );
+	await page.selectOption( '#ffspot_b_view', 'archive' );
+	await page.selectOption( '#ffspot_b_category', 'xaxx' );
+	await page.fill( '#ffspot_b_limit', '2' );
+	await page.fill( '#ffspot_b_title', 'Was "vorher" [war]' );
+	await page.uncheck( '#ffspot_b_header' );
+	const built = await page.locator( '[data-ffspot-output]' ).innerText();
+	check( 'builder: assembled shortcode', built === '[fines_finest_spotlight view="archive" category="xaxx" limit="2" title="Was vorher war" header="no"]', built );
+	check( 'builder: archive link field hidden for archive view', ! await page.locator( '#ffspot_b_archive_url' ).isVisible() );
+	await context.grantPermissions( [ 'clipboard-read', 'clipboard-write' ] );
+	await page.click( '[data-ffspot-copy]' );
+	await page.waitForFunction( () => document.querySelector( '.ffspot-builder-status' ).textContent !== '' );
+	const clip = await page.evaluate( () => navigator.clipboard.readText() ).catch( () => '' );
+	check( 'builder: copied to the clipboard', clip === built, clip );
+	await page.screenshot( { path: `${ SHOTS }/admin-settings-builder.png`, fullPage: true } );
+	const shortPage = wp( `post create --post_type=page --post_status=publish --post_title=Baukasten --post_name=baukasten --post_content='${ built }' --porcelain` );
+	await front.goto( BASE + '/baukasten/', { waitUntil: 'networkidle' } );
+	check( 'builder: shortcode works on a page', await front.locator( '.ffspot--archive .ffspot-card' ).count() >= 1 && await front.locator( '.ffspot-header' ).count() === 0 );
+	wp( `post delete ${ shortPage } --force` );
+	for ( const width of [ 390, 782 ] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		const over = await page.evaluate( () => Array.from( document.querySelectorAll( '.ffspot-settings *' ) ).filter( ( el ) => el.offsetParent && el.getBoundingClientRect().right > window.innerWidth + 1 ).length );
+		check( 'builder @' + width + ' nothing overflows', over === 0, over + ' elements' );
+		await tab( page, 'design' );
+		const over2 = await page.evaluate( () => Array.from( document.querySelectorAll( '.ffspot-settings *' ) ).filter( ( el ) => el.offsetParent && el.getBoundingClientRect().right > window.innerWidth + 1 ).length );
+		check( 'design tab @' + width + ' nothing overflows', over2 === 0, over2 + ' elements' );
+		await page.screenshot( { path: `${ SHOTS }/admin-settings-design-${ width }.png`, fullPage: true } );
+		await tab( page, 'builder' );
+	}
+	await page.setViewportSize( { width: 1280, height: 900 } );
 	await front.close();
 
 	// Edit screen (block editor) with meta box, image sideload from the local server.
@@ -170,19 +265,19 @@ async function admin( browser ) {
 	const updateEnabled = await page.locator( '.editor-post-publish-button__button' ).isEnabled();
 	check( 'Update button usable with meta box changes', updateEnabled === true, 'enabled=' + updateEnabled );
 	await saveInEditor( page );
+	const notice = await page.locator( '.components-notice' ).filter( { hasText: 'Spotlight:' } ).first().innerText( { timeout: 10000 } ).catch( () => '' );
+	check( 'sideload notice right away in the block editor', notice.includes( 'added to the media library' ), notice );
+	await page.screenshot( { path: `${ SHOTS }/admin-edit-notice.png`, fullPage: false } );
 	await page.goto( editHref );
 	await page.waitForSelector( '#ffspot_box', { timeout: 30000 } );
-	const notice = await page.locator( '.notice' ).filter( { hasText: 'Spotlight:' } ).first().innerText().catch( () => '' );
-	check( 'sideload notice', notice.includes( 'added to the media library' ), notice );
+	check( 'notice not repeated after reload', await page.locator( '.notice' ).filter( { hasText: 'added to the media library' } ).count() === 0 );
 	check( 'image field gone after sideload', await page.locator( '#ffspot_image_url' ).count() === 0 );
 	check( 'order saved', ( await page.inputValue( '#ffspot_order' ) ) === '5' );
 	await page.fill( '#ffspot_from', '2026-12-24' );
 	await page.fill( '#ffspot_until', '2026-12-01' );
 	await saveInEditor( page );
-	await page.goto( editHref );
-	await page.waitForSelector( '#ffspot_box', { timeout: 30000 } );
-	const warn = await page.locator( '.notice-warning' ).filter( { hasText: 'Spotlight:' } ).first().innerText().catch( () => '' );
-	check( 'date order warning', warn.includes( 'end date is before the start date' ), warn );
+	const warn = await page.locator( '.components-notice.is-warning' ).filter( { hasText: 'Spotlight:' } ).first().innerText( { timeout: 10000 } ).catch( () => '' );
+	check( 'date order warning right away in the block editor', warn.includes( 'end date is before the start date' ), warn );
 
 	// Block in the editor: insert, preview renders, inspector shows our controls.
 	await page.goto( BASE + '/wp-admin/post-new.php?post_type=page' );
@@ -218,6 +313,55 @@ async function admin( browser ) {
 	check( 'block empty state shown in editor', await canvas.locator( '.ffspot-empty' ).count() === 1 );
 	await page.screenshot( { path: `${ SHOTS }/admin-block-editor-empty.png`, fullPage: false } );
 
+	// Hint for logged-in editors where a section is empty.
+	const leer = await context.newPage();
+	await leer.goto( BASE + '/spotlight-leer/', { waitUntil: 'networkidle' } );
+	check( 'editor hint on the empty page when logged in', await leer.locator( '.ffspot-editor-hint' ).count() === 1 && await leer.locator( '.ffspot-editor-hint a' ).count() === 1 );
+	await leer.screenshot( { path: `${ SHOTS }/frontend-editor-hint.png`, fullPage: true } );
+	await leer.close();
+
+	// Toggle in the list.
+	const list = BASE + '/wp-admin/edit.php?post_type=ffspot_item';
+	const herbst = wp( 'post list --post_type=ffspot_item --name=herbst-paket --field=ID' );
+	wp( `post meta update ${ herbst } _ffspot_from ${ day( -60 ) }` );
+	wp( `post meta update ${ herbst } _ffspot_until ${ day( -30 ) }` );
+	await page.goto( list );
+	const row = ( title ) => page.locator( '#the-list tr' ).filter( { has: page.locator( '.row-title', { hasText: title } ) } );
+	check( 'list: ended entry offers "Change the dates"', ( await row( 'Herbst-Paket' ).locator( '.ffspot-toggle' ).innerText() ) === 'Change the dates' );
+	check( 'list: current entry is a pill', await row( 'Winterkurs' ).locator( '.ffspot-status--current' ).count() === 1 );
+	await Promise.all( [ page.waitForNavigation(), row( 'Winterkurs' ).locator( '.ffspot-toggle' ).click() ] );
+	check( 'toggle: notice', await page.locator( '.notice-success' ).filter( { hasText: 'is now in the review' } ).count() === 1 );
+	check( 'toggle: now in the review', await row( 'Winterkurs' ).locator( '.ffspot-status--archive' ).count() === 1 );
+	await Promise.all( [ page.waitForNavigation(), row( 'Winterkurs' ).locator( '.ffspot-toggle' ).click() ] );
+	check( 'toggle: back in the spotlight', await row( 'Winterkurs' ).locator( '.ffspot-status--current' ).count() === 1 && await page.locator( '.notice-success' ).filter( { hasText: 'is now in the spotlight' } ).count() === 1 );
+	const toggleUrl = await row( 'Winterkurs' ).locator( '.ffspot-toggle' ).getAttribute( 'href' );
+	const forged = await page.goto( toggleUrl.replace( /_wpnonce=[^&]+/, '_wpnonce=abc' ) );
+	check( 'toggle: refused without a valid nonce', forged.status() === 403, 'status ' + forged.status() );
+
+	// Reminder before the end.
+	const aloe = wp( 'post list --post_type=ffspot_item --name=aloe-vera-gel --field=ID' );
+	wp( `post meta update ${ aloe } _ffspot_until ${ day( 3 ) }` );
+	await page.goto( list );
+	check( 'reminder: info in the list, others stay current', await page.locator( '.ffspot-reminder.notice-info' ).count() === 1 && ( await page.locator( '.ffspot-reminder' ).innerText() ).includes( 'ends in 3 days' ) );
+	check( 'reminder: pill says ends in 3 days', ( await row( 'Aloe Vera Gel' ).locator( '.ffspot-status--ending' ).innerText() ).includes( 'ends in 3 days' ) );
+	await page.screenshot( { path: `${ SHOTS }/admin-list-reminder.png`, fullPage: true } );
+	await page.goto( BASE + '/wp-admin/index.php' );
+	check( 'reminder: not on the dashboard while others stay current', await page.locator( '.ffspot-reminder' ).count() === 0 );
+	const others = wp( 'post list --post_type=ffspot_item --post_status=publish --meta_key=_ffspot_current --meta_value=1 --field=ID' ).split( /\s+/ ).filter( ( id ) => id && id !== aloe );
+	others.forEach( ( id ) => wp( `post meta update ${ id } _ffspot_current 0` ) );
+	await page.goto( BASE + '/wp-admin/index.php' );
+	check( 'reminder: warning on the dashboard when nothing stays', await page.locator( '.ffspot-reminder.notice-warning' ).count() === 1 && ( await page.locator( '.ffspot-reminder' ).innerText() ).includes( 'nothing is current any more' ) );
+	await page.screenshot( { path: `${ SHOTS }/admin-dashboard-reminder.png`, fullPage: false } );
+	await Promise.all( [ page.waitForNavigation(), page.click( '.ffspot-reminder-hide' ) ] );
+	check( 'reminder: hidden after "Hide this note"', await page.locator( '.ffspot-reminder' ).count() === 0 );
+	await page.goto( list );
+	check( 'reminder: stays hidden in the list', await page.locator( '.ffspot-reminder' ).count() === 0 );
+	wp( `post meta update ${ aloe } _ffspot_until ${ day( 2 ) }` );
+	await page.goto( list );
+	check( 'reminder: back when the situation changes', await page.locator( '.ffspot-reminder' ).count() === 1 );
+	others.forEach( ( id ) => wp( `post meta update ${ id } _ffspot_current 1` ) );
+	wp( `post meta update ${ aloe } _ffspot_until ${ day( 20 ) }` );
+
 	await context.close();
 }
 
@@ -229,7 +373,12 @@ async function german( browser ) {
 	await page.goto( BASE + '/wp-admin/edit.php?post_type=ffspot_item&page=ffspot-settings' );
 	check( 'settings page in German', await page.locator( 'h1:has-text("Spotlight-Einstellungen")' ).count() === 1 );
 	await page.screenshot( { path: `${ SHOTS }/admin-settings-de.png`, fullPage: true } );
+	check( 'tabs in German', await page.locator( '.ffspot-tabs .nav-tab:has-text("Shortcode-Baukasten")' ).count() === 1 && await page.locator( '.ffspot-choice-title:has-text("Nur Layout")' ).count() === 1 );
+	await tab( page, 'builder' );
+	check( 'builder in German', await page.locator( 'text=Dein Shortcode' ).count() === 1 && await page.locator( '[data-ffspot-copy]:has-text("Kopieren")' ).count() === 1 );
+	await page.screenshot( { path: `${ SHOTS }/admin-settings-builder-de.png`, fullPage: true } );
 	await page.goto( BASE + '/wp-admin/edit.php?post_type=ffspot_item' );
+	check( 'toggle in German', await page.locator( '.ffspot-toggle:has-text("In den Rückblick verschieben")' ).count() >= 1 );
 	check( 'list in German', await page.locator( 'th#ffspot_status:has-text("Status")' ).count() === 1 && await page.locator( 'th#ffspot_period:has-text("Zeitraum")' ).count() === 1 );
 	await page.goto( BASE + '/wp-admin/post-new.php?post_type=page' );
 	await page.waitForSelector( '.editor-post-publish-button__button, .edit-post-header', { timeout: 30000 } );

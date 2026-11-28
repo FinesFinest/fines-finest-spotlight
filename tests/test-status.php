@@ -106,5 +106,44 @@ check( 'missed runs: last check 3 days ago, end 3 days ago -> caught (change was
 check( 'already handled: start equals last check -> no second flush', false, FFSPOT_Cache::has_change_between( array( array( 'from' => $yesterday, 'until' => '' ) ), $yesterday, $today ) );
 check( 'no dates at all', false, FFSPOT_Cache::has_change_between( array(), $yesterday, $today ) );
 
+echo "Days between and reminder before the end\n";
+check( 'same day -> 0', 0, FFSPOT_Query::days_between( '2026-11-07', '2026-11-07' ) );
+check( 'next day -> 1', 1, FFSPOT_Query::days_between( '2026-11-07', '2026-11-08' ) );
+check( 'across the autumn clock change -> 2', 2, FFSPOT_Query::days_between( '2026-10-24', '2026-10-26' ) );
+check( 'across the spring clock change -> 2', 2, FFSPOT_Query::days_between( '2026-03-28', '2026-03-30' ) );
+check( 'backwards -> negative', -3, FFSPOT_Query::days_between( '2026-11-07', '2026-11-04' ) );
+check( 'invalid date -> null', null, FFSPOT_Query::days_between( '', '2026-11-04' ) );
+
+$e = function ( $id, $current, $from, $until ) {
+	return array( 'id' => $id, 'current' => $current, 'from' => $from, 'until' => $until );
+};
+$r = FFSPOT_Query::ending_soon( array( $e( 1, true, '', '2026-11-10' ) ), '2026-11-07', 7 );
+check( 'one entry ends in 3 days -> listed', array( 1, 3 ), array( $r['ending'][0]['id'], $r['ending'][0]['days_left'] ) );
+check( 'and nothing stays -> gap from the day after', '2026-11-11', $r['gap_from'] );
+$r = FFSPOT_Query::ending_soon( array( $e( 1, true, '', '2026-11-10' ), $e( 2, true, '', '' ) ), '2026-11-07', 7 );
+check( 'another entry without end stays -> no gap', '', $r['gap_from'] );
+check( 'but the ending one is still listed', 1, count( $r['ending'] ) );
+$r = FFSPOT_Query::ending_soon( array( $e( 1, true, '', '2026-11-10' ), $e( 2, true, '2026-11-11', '' ) ), '2026-11-07', 7 );
+check( 'a scheduled entry takes over the next day -> no gap', '', $r['gap_from'] );
+$r = FFSPOT_Query::ending_soon( array( $e( 1, true, '', '2026-11-10' ), $e( 2, true, '2026-11-13', '' ) ), '2026-11-07', 7 );
+check( 'a scheduled entry starts two days too late -> gap', '2026-11-11', $r['gap_from'] );
+$r = FFSPOT_Query::ending_soon( array( $e( 1, true, '', '2026-11-15' ) ), '2026-11-07', 7 );
+check( 'ends in 8 days -> not yet', 0, count( $r['ending'] ) );
+$r = FFSPOT_Query::ending_soon( array( $e( 1, true, '', '2026-11-14' ) ), '2026-11-07', 7 );
+check( 'ends in exactly 7 days -> listed', 1, count( $r['ending'] ) );
+$r = FFSPOT_Query::ending_soon( array( $e( 1, true, '', '2026-11-07' ) ), '2026-11-07', 7 );
+check( 'ends today -> 0 days left', 0, $r['ending'][0]['days_left'] );
+$r = FFSPOT_Query::ending_soon( array( $e( 1, true, '', '2026-11-06' ) ), '2026-11-07', 7 );
+check( 'already ended -> not listed', 0, count( $r['ending'] ) );
+$r = FFSPOT_Query::ending_soon( array( $e( 1, false, '', '2026-11-10' ) ), '2026-11-07', 7 );
+check( 'not marked current -> not listed', 0, count( $r['ending'] ) );
+$r = FFSPOT_Query::ending_soon( array( $e( 1, true, '2026-11-09', '2026-11-10' ) ), '2026-11-07', 7 );
+check( 'scheduled, not yet current -> not listed', 0, count( $r['ending'] ) );
+$r = FFSPOT_Query::ending_soon( array( $e( 1, true, '', '2026-11-12' ), $e( 2, true, '', '2026-11-09' ) ), '2026-11-07', 7 );
+check( 'two ending -> soonest first', array( 2, 1 ), array( $r['ending'][0]['id'], $r['ending'][1]['id'] ) );
+check( 'gap counts from the later one', '2026-11-13', $r['gap_from'] );
+$r = FFSPOT_Query::ending_soon( array(), '2026-11-07', 7 );
+check( 'no entries at all', array( 'ending' => array(), 'gap_from' => '' ), $r );
+
 echo "\n$checks checks, $failures failures\n";
 exit( $failures > 0 ? 1 : 0 );

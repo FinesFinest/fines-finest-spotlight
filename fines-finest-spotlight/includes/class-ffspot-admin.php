@@ -1,6 +1,6 @@
 <?php
 /**
- * Backend: meta box, saving, list columns, notices, welcome hint.
+ * Backend: meta box, saving, list columns, quick toggle, reminders, notices, welcome hint.
  *
  * @package FinesFinestSpotlight
  */
@@ -14,8 +14,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class FFSPOT_Admin {
 
-	const NONCE_ACTION = 'ffspot_save';
-	const NONCE_FIELD  = 'ffspot_nonce';
+	const NONCE_ACTION   = 'ffspot_save';
+	const NONCE_FIELD    = 'ffspot_nonce';
+	const REST_NAMESPACE = 'fines-finest-spotlight/v1';
+	const REMINDER_DAYS  = 7;
+	const REMINDER_META  = 'ffspot_reminder_hidden';
 
 	/**
 	 * Hooks.
@@ -30,6 +33,68 @@ class FFSPOT_Admin {
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'notices' ) );
 		add_action( 'admin_post_ffspot_dismiss_welcome', array( __CLASS__, 'dismiss_welcome' ) );
+		add_action( 'admin_post_ffspot_toggle_current', array( __CLASS__, 'toggle_current' ) );
+		add_action( 'admin_post_ffspot_hide_reminder', array( __CLASS__, 'hide_reminder' ) );
+		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'enqueue_editor' ) );
+	}
+
+	/**
+	 * Registers the REST route the block editor uses to fetch queued notices.
+	 * Hooked from the main file, because REST requests are not admin requests.
+	 */
+	public static function register_rest() {
+		register_rest_route(
+			self::REST_NAMESPACE,
+			'/notices',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'rest_notices' ),
+				'permission_callback' => static function () {
+					return current_user_can( 'edit_posts' );
+				},
+			)
+		);
+	}
+
+	/**
+	 * Hands the queued notices of the current user to the block editor and empties the queue.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public static function rest_notices() {
+		$out = array();
+		foreach ( self::take_notices() as $notice ) {
+			$out[] = array(
+				'type'    => $notice['type'],
+				'message' => wp_strip_all_tags( $notice['message'] ),
+			);
+		}
+		return rest_ensure_response( array( 'notices' => $out ) );
+	}
+
+	/**
+	 * Returns the queued notices of the current user and clears them.
+	 *
+	 * @return array
+	 */
+	private static function take_notices() {
+		$key     = 'ffspot_notices_' . get_current_user_id();
+		$notices = get_transient( $key );
+		if ( ! is_array( $notices ) || ! $notices ) {
+			return array();
+		}
+		delete_transient( $key );
+		$clean = array();
+		foreach ( $notices as $notice ) {
+			if ( ! is_array( $notice ) || ! isset( $notice['message'] ) ) {
+				continue;
+			}
+			$clean[] = array(
+				'type'    => ( isset( $notice['type'] ) && in_array( $notice['type'], array( 'success', 'warning', 'error', 'info' ), true ) ) ? $notice['type'] : 'info',
+				'message' => (string) $notice['message'],
+			);
+		}
+		return $clean;
 	}
 
 	/**
@@ -60,64 +125,71 @@ class FFSPOT_Admin {
 		$partner = $is_new ? (bool) FFSPOT_Settings::get( 'partner_default' ) : $fields['partner'];
 		?>
 		<div class="ffspot-box">
-			<p>
-				<label>
-					<input type="checkbox" name="ffspot_current" value="1" <?php checked( $current ); ?>>
-					<strong><?php esc_html_e( 'Currently in the spotlight', 'fines-finest-spotlight' ); ?></strong>
-				</label>
-				<span class="description"><?php esc_html_e( 'Checked: shown among the current spotlights. Unchecked: shown in the review of earlier spotlights.', 'fines-finest-spotlight' ); ?></span>
-			</p>
-
-			<div class="ffspot-box-dates">
-				<p>
-					<label for="ffspot_from"><?php esc_html_e( 'From', 'fines-finest-spotlight' ); ?></label>
-					<input type="date" id="ffspot_from" name="ffspot_from" value="<?php echo esc_attr( $fields['from'] ); ?>">
-				</p>
-				<p>
-					<label for="ffspot_until"><?php esc_html_e( 'Until', 'fines-finest-spotlight' ); ?></label>
-					<input type="date" id="ffspot_until" name="ffspot_until" value="<?php echo esc_attr( $fields['until'] ); ?>">
-				</p>
-			</div>
-			<p class="description"><?php esc_html_e( 'Optional. With dates the entry goes live on the start date and moves to the review the day after the end date. Dates follow the timezone of your website.', 'fines-finest-spotlight' ); ?></p>
-
 			<?php if ( ! $is_new && 'publish' === $post->post_status ) : ?>
 				<p class="ffspot-box-status"><?php echo wp_kses_post( self::status_label( $post->ID ) ); ?></p>
 			<?php endif; ?>
 
-			<hr>
+			<div class="ffspot-box-group">
+				<h3 class="ffspot-box-heading"><?php esc_html_e( 'Visibility', 'fines-finest-spotlight' ); ?></h3>
+				<p>
+					<label class="ffspot-box-check">
+						<input type="checkbox" name="ffspot_current" value="1" <?php checked( $current ); ?>>
+						<strong><?php esc_html_e( 'Currently in the spotlight', 'fines-finest-spotlight' ); ?></strong>
+					</label>
+					<span class="description"><?php esc_html_e( 'Checked: shown among the current spotlights. Unchecked: shown in the review of earlier spotlights.', 'fines-finest-spotlight' ); ?></span>
+				</p>
 
-			<p>
-				<label for="ffspot_link"><strong><?php esc_html_e( 'Link', 'fines-finest-spotlight' ); ?></strong></label>
-				<input type="url" id="ffspot_link" name="ffspot_link" value="<?php echo esc_attr( $fields['link'] ); ?>" placeholder="https://">
-				<span class="description"><?php esc_html_e( 'Where the button leads: a shop, an offer, a booking page or a post.', 'fines-finest-spotlight' ); ?></span>
-			</p>
-			<p>
-				<label for="ffspot_button"><strong><?php esc_html_e( 'Button text', 'fines-finest-spotlight' ); ?></strong></label>
-				<input type="text" id="ffspot_button" name="ffspot_button" value="<?php echo esc_attr( $fields['button'] ); ?>" placeholder="<?php echo esc_attr( FFSPOT_Settings::get( 'button_text' ) ); ?>">
-			</p>
-			<p>
-				<label>
-					<input type="checkbox" name="ffspot_partner" value="1" <?php checked( $partner ); ?>>
-					<?php esc_html_e( 'Partner link (advertising)', 'fines-finest-spotlight' ); ?>
-				</label>
-				<span class="description"><?php esc_html_e( 'Adds rel="sponsored" to the link and shows the label from the settings. Leave it unchecked for links to your own pages.', 'fines-finest-spotlight' ); ?></span>
-			</p>
+				<div class="ffspot-box-dates">
+					<p>
+						<label for="ffspot_from"><?php esc_html_e( 'From', 'fines-finest-spotlight' ); ?></label>
+						<input type="date" id="ffspot_from" name="ffspot_from" value="<?php echo esc_attr( $fields['from'] ); ?>">
+					</p>
+					<p>
+						<label for="ffspot_until"><?php esc_html_e( 'Until', 'fines-finest-spotlight' ); ?></label>
+						<input type="date" id="ffspot_until" name="ffspot_until" value="<?php echo esc_attr( $fields['until'] ); ?>">
+					</p>
+				</div>
+				<p class="description"><?php esc_html_e( 'Optional. With dates the entry goes live on the start date and moves to the review the day after the end date. Dates follow the timezone of your website.', 'fines-finest-spotlight' ); ?></p>
+			</div>
 
-			<hr>
+			<div class="ffspot-box-group">
+				<h3 class="ffspot-box-heading"><?php esc_html_e( 'Button', 'fines-finest-spotlight' ); ?></h3>
+				<p>
+					<label for="ffspot_link"><?php esc_html_e( 'Link', 'fines-finest-spotlight' ); ?></label>
+					<input type="url" id="ffspot_link" name="ffspot_link" value="<?php echo esc_attr( $fields['link'] ); ?>" placeholder="https://">
+					<span class="description"><?php esc_html_e( 'Where the button leads: a shop, an offer, a booking page or a post.', 'fines-finest-spotlight' ); ?></span>
+				</p>
+				<p>
+					<label for="ffspot_button"><?php esc_html_e( 'Button text', 'fines-finest-spotlight' ); ?></label>
+					<input type="text" id="ffspot_button" name="ffspot_button" value="<?php echo esc_attr( $fields['button'] ); ?>" placeholder="<?php echo esc_attr( FFSPOT_Settings::get( 'button_text' ) ); ?>">
+				</p>
+				<p>
+					<label class="ffspot-box-check">
+						<input type="checkbox" name="ffspot_partner" value="1" <?php checked( $partner ); ?>>
+						<?php esc_html_e( 'Partner link (advertising)', 'fines-finest-spotlight' ); ?>
+					</label>
+					<span class="description"><?php esc_html_e( 'Adds rel="sponsored" to the link and shows the label from the settings. Leave it unchecked for links to your own pages.', 'fines-finest-spotlight' ); ?></span>
+				</p>
+			</div>
 
-			<p>
-				<label for="ffspot_order"><strong><?php esc_html_e( 'Order', 'fines-finest-spotlight' ); ?></strong></label>
-				<input type="number" id="ffspot_order" name="ffspot_order" class="small-text" step="1" value="<?php echo esc_attr( (int) $post->menu_order ); ?>">
-				<span class="description"><?php esc_html_e( 'Lower numbers come first. Same number: newest first.', 'fines-finest-spotlight' ); ?></span>
-			</p>
+			<div class="ffspot-box-group">
+				<h3 class="ffspot-box-heading"><?php esc_html_e( 'Order', 'fines-finest-spotlight' ); ?></h3>
+				<p>
+					<label for="ffspot_order" class="screen-reader-text"><?php esc_html_e( 'Order', 'fines-finest-spotlight' ); ?></label>
+					<input type="number" id="ffspot_order" name="ffspot_order" class="small-text" step="1" value="<?php echo esc_attr( (int) $post->menu_order ); ?>">
+					<span class="description"><?php esc_html_e( 'Lower numbers come first. Same number: newest first.', 'fines-finest-spotlight' ); ?></span>
+				</p>
+			</div>
 
 			<?php if ( current_user_can( 'upload_files' ) && ! has_post_thumbnail( $post ) ) : ?>
-				<hr>
-				<p>
-					<label for="ffspot_image_url"><strong><?php esc_html_e( 'Get the image from a web address', 'fines-finest-spotlight' ); ?></strong></label>
-					<input type="url" id="ffspot_image_url" name="ffspot_image_url" value="" placeholder="https://example.com/image.jpg">
-					<span class="description"><?php esc_html_e( 'Optional. Link to a .jpg, .png or .webp file. On save it is copied into your media library and set as the spotlight image. Reload the page after saving to see the result.', 'fines-finest-spotlight' ); ?></span>
-				</p>
+				<div class="ffspot-box-group">
+					<h3 class="ffspot-box-heading"><?php esc_html_e( 'Image', 'fines-finest-spotlight' ); ?></h3>
+					<p>
+						<label for="ffspot_image_url"><?php esc_html_e( 'Get the image from a web address', 'fines-finest-spotlight' ); ?></label>
+						<input type="url" id="ffspot_image_url" name="ffspot_image_url" value="" placeholder="https://example.com/image.jpg">
+						<span class="description"><?php esc_html_e( 'Optional. Link to a .jpg, .png or .webp file. On save it is copied into your media library and set as the spotlight image. Reload the page after saving to see the result.', 'fines-finest-spotlight' ); ?></span>
+					</p>
+				</div>
 			<?php endif; ?>
 		</div>
 		<?php
@@ -135,12 +207,19 @@ class FFSPOT_Admin {
 
 		switch ( $status ) {
 			case FFSPOT_Query::CURRENT:
-				$text = __( 'Current', 'fines-finest-spotlight' );
+				$text  = __( 'Current', 'fines-finest-spotlight' );
+				$class = 'ffspot-status--current';
 				if ( '' !== $fields['until'] ) {
-					/* translators: %s: date */
-					$text .= ' · ' . sprintf( __( 'until %s', 'fines-finest-spotlight' ), self::format_date( $fields['until'] ) );
+					$left = FFSPOT_Query::days_between( FFSPOT_Query::today(), $fields['until'] );
+					if ( null !== $left && $left <= self::REMINDER_DAYS ) {
+						$text  .= ' · ' . self::ends_text( $left );
+						$class .= ' ffspot-status--ending';
+					} else {
+						/* translators: %s: date */
+						$text .= ' · ' . sprintf( __( 'until %s', 'fines-finest-spotlight' ), self::format_date( $fields['until'] ) );
+					}
 				}
-				return '<span class="ffspot-status ffspot-status--current"><span class="dashicons dashicons-star-filled" aria-hidden="true"></span> ' . esc_html( $text ) . '</span>';
+				return '<span class="ffspot-status ' . esc_attr( $class ) . '"><span class="dashicons dashicons-star-filled" aria-hidden="true"></span> ' . esc_html( $text ) . '</span>';
 
 			case FFSPOT_Query::SCHEDULED:
 				/* translators: %s: date */
@@ -155,6 +234,23 @@ class FFSPOT_Admin {
 				}
 				return '<span class="ffspot-status ffspot-status--archive"><span class="dashicons dashicons-backup" aria-hidden="true"></span> ' . esc_html( $text ) . '</span>';
 		}
+	}
+
+	/**
+	 * "ends today", "ends tomorrow" or "ends in 3 days".
+	 *
+	 * @param int $days_left Days until the end date.
+	 * @return string
+	 */
+	public static function ends_text( $days_left ) {
+		if ( $days_left <= 0 ) {
+			return __( 'ends today', 'fines-finest-spotlight' );
+		}
+		if ( 1 === $days_left ) {
+			return __( 'ends tomorrow', 'fines-finest-spotlight' );
+		}
+		/* translators: %d: number of days */
+		return sprintf( _n( 'ends in %d day', 'ends in %d days', $days_left, 'fines-finest-spotlight' ), $days_left );
 	}
 
 	/**
@@ -194,7 +290,7 @@ class FFSPOT_Admin {
 		update_post_meta( $post_id, FFSPOT_Post_Type::META_CURRENT, empty( $_POST['ffspot_current'] ) ? '0' : '1' );
 		update_post_meta( $post_id, FFSPOT_Post_Type::META_PARTNER, empty( $_POST['ffspot_partner'] ) ? '0' : '1' );
 
-		$link = isset( $_POST['ffspot_link'] ) ? FFSPOT_Post_Type::sanitize_link( wp_unslash( $_POST['ffspot_link'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_link() runs esc_url_raw.
+		$link = isset( $_POST['ffspot_link'] ) ? FFSPOT_Post_Type::sanitize_link( esc_url_raw( wp_unslash( $_POST['ffspot_link'] ) ) ) : '';
 		update_post_meta( $post_id, FFSPOT_Post_Type::META_LINK, $link );
 
 		$button = isset( $_POST['ffspot_button'] ) ? sanitize_text_field( wp_unslash( $_POST['ffspot_button'] ) ) : '';
@@ -209,7 +305,7 @@ class FFSPOT_Admin {
 			self::add_notice( 'warning', __( 'The end date is before the start date. The entry is saved, but it will never be current this way.', 'fines-finest-spotlight' ) );
 		}
 
-		$image_url = isset( $_POST['ffspot_image_url'] ) ? FFSPOT_Post_Type::sanitize_link( wp_unslash( $_POST['ffspot_image_url'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_link() runs esc_url_raw.
+		$image_url = isset( $_POST['ffspot_image_url'] ) ? FFSPOT_Post_Type::sanitize_link( esc_url_raw( wp_unslash( $_POST['ffspot_image_url'] ) ) ) : '';
 		if ( '' !== $image_url ) {
 			self::sideload_image( $post_id, $image_url );
 		}
@@ -306,14 +402,20 @@ class FFSPOT_Admin {
 		switch ( $column ) {
 			case 'ffspot_image':
 				if ( has_post_thumbnail( $post_id ) ) {
-					echo get_the_post_thumbnail( $post_id, array( 48, 48 ), array( 'class' => 'ffspot-thumb' ) );
+					echo wp_kses_post( get_the_post_thumbnail( $post_id, array( 48, 48 ), array( 'class' => 'ffspot-thumb' ) ) );
 				} else {
 					echo '<span class="ffspot-thumb ffspot-thumb--empty" aria-hidden="true"></span>';
 				}
 				break;
 
 			case 'ffspot_status':
+				if ( 'publish' !== get_post_status( $post_id ) ) {
+					// Drafts and private entries are shown nowhere, whatever their dates say.
+					echo '<span class="ffspot-status ffspot-status--archive"><span class="dashicons dashicons-hidden" aria-hidden="true"></span> ' . esc_html__( 'Not published', 'fines-finest-spotlight' ) . '</span>';
+					break;
+				}
 				echo wp_kses_post( self::status_label( $post_id ) );
+				self::toggle_link( $post_id );
 				break;
 
 			case 'ffspot_period':
@@ -350,14 +452,107 @@ class FFSPOT_Admin {
 	}
 
 	/**
-	 * Loads the admin stylesheet only on spotlight screens.
+	 * The link below the status that moves an entry in or out of the spotlight.
+	 *
+	 * @param int $post_id Post ID.
+	 */
+	private static function toggle_link( $post_id ) {
+		if ( 'publish' !== get_post_status( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+		$fields = FFSPOT_Post_Type::get_fields( $post_id );
+		$status = FFSPOT_Query::status( $fields['current'], $fields['from'], $fields['until'], FFSPOT_Query::today() );
+
+		if ( $fields['current'] && FFSPOT_Query::ARCHIVE === $status ) {
+			// The flag is set, the end date has passed. Only new dates bring it back.
+			echo '<a class="ffspot-toggle" href="' . esc_url( (string) get_edit_post_link( $post_id ) ) . '">' . esc_html__( 'Change the dates', 'fines-finest-spotlight' ) . '</a>';
+			return;
+		}
+
+		$url = wp_nonce_url(
+			admin_url( 'admin-post.php?action=ffspot_toggle_current&post=' . (int) $post_id ),
+			'ffspot_toggle_' . (int) $post_id
+		);
+		$text = $fields['current'] ? __( 'Move to the review', 'fines-finest-spotlight' ) : __( 'Put in the spotlight', 'fines-finest-spotlight' );
+		echo '<a class="ffspot-toggle" href="' . esc_url( $url ) . '">' . esc_html( $text ) . '</a>';
+	}
+
+	/**
+	 * Switches the "current" flag of one entry from the list.
+	 */
+	public static function toggle_current() {
+		$post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0;
+		check_admin_referer( 'ffspot_toggle_' . $post_id );
+
+		$post = $post_id ? get_post( $post_id ) : null;
+		if ( ! $post || FFSPOT_POST_TYPE !== $post->post_type || ! current_user_can( 'edit_post', $post_id ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'fines-finest-spotlight' ) );
+		}
+
+		$fields = FFSPOT_Post_Type::get_fields( $post_id );
+		$new    = ! $fields['current'];
+		update_post_meta( $post_id, FFSPOT_Post_Type::META_CURRENT, $new ? '1' : '0' );
+		FFSPOT_Cache::flush();
+
+		$title  = get_the_title( $post_id );
+		$status = FFSPOT_Query::status( $new, $fields['from'], $fields['until'], FFSPOT_Query::today() );
+		if ( ! $new ) {
+			/* translators: %s: title of the spotlight */
+			self::add_notice( 'success', sprintf( __( '"%s" is now in the review of earlier spotlights.', 'fines-finest-spotlight' ), $title ) );
+		} elseif ( FFSPOT_Query::CURRENT === $status ) {
+			/* translators: %s: title of the spotlight */
+			self::add_notice( 'success', sprintf( __( '"%s" is now in the spotlight.', 'fines-finest-spotlight' ), $title ) );
+		} elseif ( FFSPOT_Query::SCHEDULED === $status ) {
+			/* translators: 1: title of the spotlight, 2: date */
+			self::add_notice( 'info', sprintf( __( '"%1$s" is marked as current. It shows up from %2$s, its start date.', 'fines-finest-spotlight' ), $title, self::format_date( $fields['from'] ) ) );
+		} else {
+			/* translators: 1: title of the spotlight, 2: date */
+			self::add_notice( 'warning', sprintf( __( '"%1$s" is marked as current, but its end date %2$s has passed. It stays in the review until you change the date.', 'fines-finest-spotlight' ), $title, self::format_date( $fields['until'] ) ) );
+		}
+
+		$back = wp_get_referer();
+		wp_safe_redirect( $back ? $back : admin_url( 'edit.php?post_type=' . FFSPOT_POST_TYPE ) );
+		exit;
+	}
+
+	/**
+	 * Loads the admin stylesheet on spotlight screens and where the plugin prints its own notices.
 	 */
 	public static function enqueue() {
+		$screen = get_current_screen();
+		if ( ! $screen ) {
+			return;
+		}
+		$own = FFSPOT_POST_TYPE === $screen->post_type;
+		if ( ! $own && ! in_array( $screen->id, array( 'dashboard', 'plugins' ), true ) ) {
+			return;
+		}
+		wp_enqueue_style( 'ffspot-admin', FFSPOT_URL . 'assets/css/admin.css', array(), FFSPOT_VERSION );
+
+		if ( $own && false !== strpos( $screen->id, FFSPOT_Settings::PAGE ) ) {
+			wp_enqueue_script( 'ffspot-admin', FFSPOT_URL . 'assets/js/admin.js', array(), FFSPOT_VERSION, true );
+		}
+	}
+
+	/**
+	 * Block editor of a spotlight: shows the plugin's notices right after saving.
+	 */
+	public static function enqueue_editor() {
 		$screen = get_current_screen();
 		if ( ! $screen || FFSPOT_POST_TYPE !== $screen->post_type ) {
 			return;
 		}
-		wp_enqueue_style( 'ffspot-admin', FFSPOT_URL . 'assets/css/admin.css', array(), FFSPOT_VERSION );
+		wp_enqueue_script( 'ffspot-editor-notices', FFSPOT_URL . 'assets/js/editor-notices.js', array( 'wp-data', 'wp-api-fetch', 'wp-notices', 'wp-edit-post', 'wp-dom-ready' ), FFSPOT_VERSION, true );
+		wp_add_inline_script(
+			'ffspot-editor-notices',
+			'window.ffspotEditor = ' . wp_json_encode(
+				array(
+					'path'   => '/' . self::REST_NAMESPACE . '/notices',
+					'prefix' => __( 'Spotlight:', 'fines-finest-spotlight' ),
+				)
+			) . ';',
+			'before'
+		);
 	}
 
 	/**
@@ -399,23 +594,123 @@ class FFSPOT_Admin {
 	}
 
 	/**
-	 * Prints queued notices and the welcome hint.
+	 * Prints queued notices, the reminder and the welcome hint.
 	 */
 	public static function notices() {
 		if ( ! self::is_document_request() ) {
 			return;
 		}
-		$key     = 'ffspot_notices_' . get_current_user_id();
-		$notices = get_transient( $key );
-		if ( is_array( $notices ) && $notices ) {
-			delete_transient( $key );
-			foreach ( $notices as $notice ) {
-				$type = in_array( $notice['type'], array( 'success', 'warning', 'error', 'info' ), true ) ? $notice['type'] : 'info';
-				echo '<div class="notice notice-' . esc_attr( $type ) . ' is-dismissible"><p><strong>' . esc_html__( 'Spotlight:', 'fines-finest-spotlight' ) . '</strong> ' . wp_kses_post( $notice['message'] ) . '</p></div>';
-			}
+		foreach ( self::take_notices() as $notice ) {
+			echo '<div class="notice notice-' . esc_attr( $notice['type'] ) . ' is-dismissible"><p><strong>' . esc_html__( 'Spotlight:', 'fines-finest-spotlight' ) . '</strong> ' . wp_kses_post( $notice['message'] ) . '</p></div>';
 		}
 
+		self::reminder_notice();
 		self::welcome_notice();
+	}
+
+	/**
+	 * Reminder before a spotlight ends. On the dashboard only when nothing would be current afterwards,
+	 * in the list of spotlights for every entry that ends within the next days.
+	 */
+	private static function reminder_notice() {
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			return;
+		}
+		$screen = get_current_screen();
+		if ( ! $screen ) {
+			return;
+		}
+		$on_list      = 'edit-' . FFSPOT_POST_TYPE === $screen->id;
+		$on_dashboard = 'dashboard' === $screen->id;
+		if ( ! $on_list && ! $on_dashboard ) {
+			return;
+		}
+
+		$soon = FFSPOT_Query::ending_soon( FFSPOT_Query::published_entries(), FFSPOT_Query::today(), self::REMINDER_DAYS );
+		if ( ! $soon['ending'] ) {
+			return;
+		}
+		$gap = '' !== $soon['gap_from'];
+		if ( $on_dashboard && ! $gap ) {
+			return;
+		}
+
+		$signature = md5( (string) wp_json_encode( $soon ) );
+		if ( get_user_meta( get_current_user_id(), self::REMINDER_META, true ) === $signature ) {
+			return;
+		}
+
+		$hide_url = wp_nonce_url( admin_url( 'admin-post.php?action=ffspot_hide_reminder&sig=' . $signature ), 'ffspot_hide_reminder' );
+		$new_url  = admin_url( 'post-new.php?post_type=' . FFSPOT_POST_TYPE );
+		$list_url = admin_url( 'edit.php?post_type=' . FFSPOT_POST_TYPE );
+		?>
+		<div class="notice notice-<?php echo esc_attr( $gap ? 'warning' : 'info' ); ?> ffspot-reminder">
+			<p class="ffspot-reminder-title">
+				<span class="dashicons dashicons-clock" aria-hidden="true"></span>
+				<strong>
+					<?php
+					if ( $gap ) {
+						/* translators: %s: date */
+						echo esc_html( sprintf( __( 'Spotlight: from %s nothing is current any more.', 'fines-finest-spotlight' ), self::format_date( $soon['gap_from'] ) ) );
+					} else {
+						esc_html_e( 'Spotlight: an entry ends soon.', 'fines-finest-spotlight' );
+					}
+					?>
+				</strong>
+			</p>
+			<ul class="ffspot-reminder-list">
+				<?php foreach ( $soon['ending'] as $row ) : ?>
+					<li>
+						<?php
+						$edit = get_edit_post_link( $row['id'] );
+						if ( $edit ) {
+							echo '<a href="' . esc_url( $edit ) . '">' . esc_html( get_the_title( $row['id'] ) ) . '</a>';
+						} else {
+							echo esc_html( get_the_title( $row['id'] ) );
+						}
+						/* translators: 1: "ends in 3 days", 2: date */
+						echo ' ' . esc_html( sprintf( __( '%1$s (%2$s)', 'fines-finest-spotlight' ), self::ends_text( $row['days_left'] ), self::format_date( $row['until'] ) ) );
+						?>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+			<p>
+				<?php
+				if ( $gap ) {
+					esc_html_e( 'The section with the current spotlights then disappears from your website by itself. Extend the date or add a new spotlight if it should stay.', 'fines-finest-spotlight' );
+				} else {
+					esc_html_e( 'Other spotlights stay current, so the section stays on your website.', 'fines-finest-spotlight' );
+				}
+				?>
+			</p>
+			<p class="ffspot-reminder-actions">
+				<?php if ( $gap ) : ?>
+					<a class="button button-primary" href="<?php echo esc_url( $new_url ); ?>"><?php esc_html_e( 'Add a new spotlight', 'fines-finest-spotlight' ); ?></a>
+				<?php endif; ?>
+				<?php if ( ! $on_list ) : ?>
+					<a class="button" href="<?php echo esc_url( $list_url ); ?>"><?php esc_html_e( 'Open the spotlights', 'fines-finest-spotlight' ); ?></a>
+				<?php endif; ?>
+				<a class="ffspot-reminder-hide" href="<?php echo esc_url( $hide_url ); ?>"><?php esc_html_e( 'Hide this note', 'fines-finest-spotlight' ); ?></a>
+			</p>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Hides the current reminder for this user. A new situation (other dates, other entries) shows it again.
+	 */
+	public static function hide_reminder() {
+		check_admin_referer( 'ffspot_hide_reminder' );
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'fines-finest-spotlight' ) );
+		}
+		$signature = isset( $_GET['sig'] ) ? sanitize_key( wp_unslash( $_GET['sig'] ) ) : '';
+		if ( '' !== $signature ) {
+			update_user_meta( get_current_user_id(), self::REMINDER_META, $signature );
+		}
+		$back = wp_get_referer();
+		wp_safe_redirect( $back ? $back : admin_url( 'edit.php?post_type=' . FFSPOT_POST_TYPE ) );
+		exit;
 	}
 
 	/**

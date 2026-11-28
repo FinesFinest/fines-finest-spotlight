@@ -92,6 +92,103 @@ class FFSPOT_Query {
 	}
 
 	/**
+	 * Whole days from one Y-m-d date to another. Negative when $to is before $from.
+	 *
+	 * @param string $from Y-m-d.
+	 * @param string $to   Y-m-d.
+	 * @return int|null Null when a date is not valid.
+	 */
+	public static function days_between( $from, $to ) {
+		$utc = new DateTimeZone( 'UTC' );
+		$a   = DateTimeImmutable::createFromFormat( '!Y-m-d', (string) $from, $utc );
+		$b   = DateTimeImmutable::createFromFormat( '!Y-m-d', (string) $to, $utc );
+		if ( ! $a || ! $b ) {
+			return null;
+		}
+		return (int) round( ( $b->getTimestamp() - $a->getTimestamp() ) / 86400 );
+	}
+
+	/**
+	 * Which current entries end soon, and whether anything stays current afterwards.
+	 * Pure function, no WordPress needed.
+	 *
+	 * @param array  $entries Array of array( 'id' => int, 'current' => bool, 'from' => string, 'until' => string ).
+	 * @param string $today   Today Y-m-d.
+	 * @param int    $days    Look ahead this many days (the end date itself counts).
+	 * @return array array( 'ending' => array of array( 'id', 'until', 'days_left' ), 'gap_from' => string ).
+	 *               gap_from is the first day without any current entry, or '' when something stays current.
+	 */
+	public static function ending_soon( $entries, $today, $days = 7 ) {
+		$ending = array();
+		foreach ( $entries as $entry ) {
+			if ( self::CURRENT !== self::status( ! empty( $entry['current'] ), $entry['from'], $entry['until'], $today ) ) {
+				continue;
+			}
+			if ( '' === $entry['until'] ) {
+				continue;
+			}
+			$left = self::days_between( $today, $entry['until'] );
+			if ( null !== $left && $left >= 0 && $left <= $days ) {
+				$ending[] = array(
+					'id'        => isset( $entry['id'] ) ? (int) $entry['id'] : 0,
+					'until'     => $entry['until'],
+					'days_left' => $left,
+				);
+			}
+		}
+
+		$gap_from = '';
+		if ( $ending ) {
+			$last = '';
+			foreach ( $ending as $row ) {
+				$last = max( $last, $row['until'] );
+			}
+			$after = self::add_days( $last, 1 );
+			$stays = false;
+			foreach ( $entries as $entry ) {
+				if ( self::CURRENT === self::status( ! empty( $entry['current'] ), $entry['from'], $entry['until'], $after ) ) {
+					$stays = true;
+					break;
+				}
+			}
+			if ( ! $stays ) {
+				$gap_from = $after;
+			}
+		}
+
+		usort(
+			$ending,
+			function ( $a, $b ) {
+				return $a['days_left'] - $b['days_left'];
+			}
+		);
+
+		return array(
+			'ending'   => $ending,
+			'gap_from' => $gap_from,
+		);
+	}
+
+	/**
+	 * The spotlight fields of all published entries, for ending_soon().
+	 *
+	 * @return array
+	 */
+	public static function published_entries() {
+		$entries = array();
+		foreach ( self::all_published() as $post ) {
+			$fields    = FFSPOT_Post_Type::get_fields( $post->ID );
+			$entries[] = array(
+				'id'      => $post->ID,
+				'current' => $fields['current'],
+				'from'    => $fields['from'],
+				'until'   => $fields['until'],
+			);
+		}
+		return $entries;
+	}
+
+	/**
 	 * Published spotlights, ordered by menu_order then date, optionally filtered by category.
 	 *
 	 * @param string $category Comma separated category slugs or ''.

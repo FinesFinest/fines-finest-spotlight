@@ -1,32 +1,147 @@
 /* Fines Finest Spotlight: backend */
+
+/* ---------- List of spotlights ---------- */
 .post-type-ffspot_item .column-ffspot_image { width: 64px; }
-.post-type-ffspot_item .column-ffspot_status { width: 16%; }
+.post-type-ffspot_item .column-ffspot_status { width: 20%; }
 .post-type-ffspot_item .column-ffspot_period { width: 16%; }
 .post-type-ffspot_item .column-ffspot_order { width: 70px; text-align: center; }
 .post-type-ffspot_item .ffspot-thumb { display: block; width: 48px; height: 48px; object-fit: contain; background: #fff; border: 1px solid #dcdcde; border-radius: 4px; }
 .post-type-ffspot_item .ffspot-thumb--empty { background: #f0f0f1; }
 
-.ffspot-status { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-.ffspot-status .dashicons { font-size: 16px; width: 16px; height: 16px; }
-.ffspot-status--current { color: #996800; }
-.ffspot-status--scheduled { color: #2271b1; }
-.ffspot-status--archive { color: #646970; }
+/* Status pills. Colors checked for a contrast of at least 4.5:1 on their background. */
+.ffspot-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	max-width: 100%;
+	padding: 3px 10px 3px 7px;
+	border-radius: 12px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.5;
+}
+.ffspot-status .dashicons { flex: none; font-size: 14px; width: 14px; height: 14px; }
+.ffspot-status--current { background: #e6f4ea; color: #0a5c2b; }
+.ffspot-status--ending { background: #fcf0d5; color: #7a4a00; }
+.ffspot-status--scheduled { background: #e5f0fa; color: #135e96; }
+.ffspot-status--archive { background: #f0f0f1; color: #50575e; }
+.ffspot-toggle { display: block; margin-top: 6px; font-size: 12px; }
 
-.ffspot-box label { display: block; margin-bottom: 4px; }
+/* ---------- Meta box ---------- */
+.ffspot-box label { display: block; margin-bottom: 4px; font-weight: 600; }
+.ffspot-box .ffspot-box-check { font-weight: 400; }
 .ffspot-box label input[type="checkbox"] { margin-right: 4px; vertical-align: -2px; }
 .ffspot-box input[type="url"],
 .ffspot-box input[type="text"],
 .ffspot-box input[type="date"] { width: 100%; }
 .ffspot-box .description { display: block; margin-top: 4px; }
-.ffspot-box hr { margin: 14px 0; border: 0; border-top: 1px solid #dcdcde; }
+.ffspot-box-group { margin: 0 -12px; padding: 12px 12px 4px; border-top: 1px solid #dcdcde; }
+.ffspot-box-group:first-child { border-top: 0; padding-top: 0; }
+.ffspot-box .ffspot-box-heading {
+	margin: 0 0 8px;
+	padding: 0;
+	color: #50575e;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
 .ffspot-box-dates { display: flex; gap: 10px; }
 .ffspot-box-dates p { flex: 1 1 0; min-width: 0; margin: 0 0 6px; }
-.ffspot-box-status { margin: 8px 0 0; }
+.ffspot-box-status { margin: 0 0 12px; }
 
+/* ---------- Notices ---------- */
 .ffspot-welcome ol { margin: 0 0 12px 20px; }
 .ffspot-welcome li { margin-bottom: 4px; }
+.ffspot-reminder-title { display: flex; align-items: center; gap: 6px; }
+.ffspot-reminder-title .dashicons { flex: none; color: #996800; }
+.notice-info .ffspot-reminder-title .dashicons { color: #2271b1; }
+.ffspot-reminder-list { margin: 0 0 0 26px; list-style: disc; }
+.ffspot-reminder-list li { margin-bottom: 2px; }
+.ffspot-reminder-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 
-.ffspot-settings .ffspot-shortcode-table { max-width: 960px; margin: 12px 0; }
-.ffspot-settings .ffspot-shortcode-table td,
-.ffspot-settings .ffspot-shortcode-table th { vertical-align: top; }
+/* ---------- Settings page ---------- */
+.ffspot-settings { max-width: 1000px; }
+.ffspot-settings .ffspot-lead { margin: 4px 0 16px; color: #50575e; font-size: 14px; }
+.ffspot-settings .ffspot-tabs { display: none; margin-bottom: 0; }
+.ffspot-settings.ffspot-js .ffspot-tabs { display: block; }
+.ffspot-settings .ffspot-tabs .nav-tab:focus { box-shadow: 0 0 0 2px #2271b1; outline: 2px solid transparent; }
+
+.ffspot-panel {
+	margin: 16px 0 0;
+	padding: 20px 24px 12px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+}
+.ffspot-settings.ffspot-js .ffspot-panel { margin-top: 0; border-top: 0; border-radius: 0 0 6px 6px; }
+.ffspot-settings.ffspot-js .ffspot-panel[hidden] { display: none; }
+.ffspot-settings.ffspot-js .ffspot-panel > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ffspot-panel > h2 { margin: 0 0 6px; font-size: 16px; }
+.ffspot-panel-intro { margin: 0 0 8px; max-width: 70ch; color: #50575e; }
+.ffspot-panel .form-table th { width: 220px; }
+.ffspot-panel .form-table td .description { max-width: 62ch; }
 .ffspot-settings input[type="color"] { width: 60px; height: 32px; padding: 2px; }
+.ffspot-save { margin: 16px 0 0; }
+
+/* Design choice as cards */
+.ffspot-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 720px; margin: 0; padding: 0; border: 0; }
+.ffspot-settings fieldset.ffspot-choices label.ffspot-choice {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0 !important; /* WordPress sets a margin with !important on labels in settings tables. */
+	padding: 12px;
+	border: 2px solid #dcdcde;
+	border-radius: 6px;
+	background: #fff;
+	cursor: pointer;
+}
+.ffspot-settings fieldset.ffspot-choices label.ffspot-choice:hover { border-color: #8c8f94; }
+.ffspot-settings fieldset.ffspot-choices label.ffspot-choice:has(input:checked) { border-color: #2271b1; background: #f6fafd; }
+.ffspot-settings fieldset.ffspot-choices label.ffspot-choice:has(input:focus-visible) { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #2271b1; }
+.ffspot-choice input[type="radio"] { position: absolute; top: 12px; right: 8px; margin: 0; }
+.ffspot-choice-title { font-weight: 600; font-size: 14px; }
+.ffspot-choice-text { color: #50575e; font-size: 12px; line-height: 1.45; }
+.ffspot-choice-art { order: -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; height: 44px; margin: 0 28px 4px 0; padding: 6px; border-radius: 4px; background: #f6f7f7; }
+.ffspot-choice-art span { border-radius: 2px; }
+.ffspot-choice-art--plugin span { background: #fff; border: 1px solid #c3c4c7; border-bottom: 5px solid #2271b1; }
+.ffspot-choice-art--layout span { background: #fff; border: 1px dashed #8c8f94; }
+.ffspot-choice-art--none { display: flex; flex-direction: column; justify-content: center; }
+.ffspot-choice-art--none span { height: 5px; background: #c3c4c7; }
+.ffspot-choice-art--none span:last-child { width: 60%; }
+
+/* Shortcode builder */
+.ffspot-builder { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; padding: 8px 0 12px; }
+.ffspot-builder-fields p { margin: 0 0 14px; }
+.ffspot-builder-fields label { display: block; margin-bottom: 4px; font-weight: 600; }
+.ffspot-builder-fields label:has(input[type="checkbox"]) { font-weight: 400; }
+.ffspot-builder-fields .regular-text,
+.ffspot-builder-fields select { width: 100%; max-width: 100%; }
+.ffspot-builder-fields .description { display: block; margin-top: 4px; }
+.ffspot-builder-fields [hidden] { display: none; }
+.ffspot-builder-result { position: sticky; top: 48px; padding: 16px; border: 1px solid #dcdcde; border-radius: 6px; background: #f6f7f7; }
+.ffspot-builder-label { margin: 0 0 8px; color: #50575e; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.ffspot-builder-output {
+	display: block;
+	margin: 0 0 12px;
+	padding: 12px;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	background: #fff;
+	font-size: 13px;
+	line-height: 1.6;
+	overflow-wrap: anywhere;
+	user-select: all;
+}
+.ffspot-builder-status { margin-left: 8px; color: #0a5c2b; }
+.ffspot-builder-status.is-error { color: #b32d2e; }
+
+@media (max-width: 782px) {
+	.ffspot-choices { grid-template-columns: 1fr; }
+	.ffspot-builder { grid-template-columns: 1fr; }
+	.ffspot-builder-result { position: static; }
+	.ffspot-panel { padding: 16px 16px 8px; }
+	.ffspot-panel .form-table th { width: auto; }
+}

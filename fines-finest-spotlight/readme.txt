@@ -4,7 +4,7 @@ Tags: spotlight, featured, affiliate, seasonal, products
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -34,9 +34,14 @@ Each spotlight has a title, an image, a short text, a longer text behind a toggl
 * The section disappears when there is nothing to show
 * Styling in three steps: full plugin styling with your accent color and corner radius, layout only, or none at all. You can also add your own theme classes to the section, the cards and the button
 * Partner links get rel="sponsored" and an optional label like "Ad". You decide per entry
+* Maximum width, side space and "buttons from the theme" as settings, so it fits your layout without CSS
+* Move an entry in or out of the spotlight with one click in the list
+* A reminder in the backend before a spotlight ends and nothing would be current afterwards
+* A note for logged-in editors on the website where an empty spotlight section sits. Visitors never see it
+* A shortcode builder on the settings page: choose, copy, paste
 * Get the image from a web address straight into your media library
 * Clears the page cache of WP Super Cache, W3 Total Cache, LiteSpeed Cache, WP Rocket and WP Fastest Cache when something changes, and once a day when a season starts or ends
-* No tracking, no external services, no "powered by"
+* No tracking, no "powered by", no connection to any service of the author
 * Translation ready, German translation available
 
 == Installation ==
@@ -87,6 +92,14 @@ One current entry shows with the image on the left and the text on the right. Tw
 
 Yes. Under Spotlights → Settings choose "Layout only" to keep the grid and spacing while colors and fonts come from your theme, or "None" to load no stylesheet at all. You can also add your own classes to the section, every card and the button, for example `card` and `btn btn-primary`. All plugin classes start with `ffspot-`, and colors, radius and spacing are CSS variables on `.ffspot`.
 
+= Does the plugin connect to other servers? =
+
+Not by itself. There is one optional field on the edit screen, "Get the image from a web address". If you enter the address of an image there and save, your website downloads that one file from the address you entered, with the WordPress function `media_sideload_image()`, and stores it in your media library. The request goes only to the server you named and contains nothing but the address of the file. Without an address in that field the plugin makes no outgoing requests.
+
+= The section is empty. How do I notice? =
+
+On the website, logged-in users who can edit posts see a small note where the empty section sits, with a link to the spotlights. Visitors see nothing. In the backend the list of spotlights and the dashboard remind you up to seven days before the last current spotlight ends. Developers can switch the note on the website off with the filter `ffspot_show_editor_hint`.
+
 = What does "partner link" mean? =
 
 A partner link is a link you earn a commission from, or any other advertising link. For these entries the plugin adds `rel="sponsored"` to the link and shows the label from the settings, for example "Ad". You tick the box per entry, the default comes from the settings. Links to your own pages should not be partner links.
@@ -118,8 +131,20 @@ Nothing, unless you turn on "Remove all data" under Spotlights → Settings befo
 3. The review of earlier spotlights.
 4. The edit screen with the spotlight settings box.
 5. The settings page.
+6. The shortcode builder.
 
 == Changelog ==
+
+= 2.1.0 =
+* New: settings for maximum width and space left and right.
+* New: setting "Button from the theme". The buttons then get the standard WordPress button class and no colors from the plugin.
+* New: move an entry in or out of the spotlight directly in the list.
+* New: reminder in the list and on the dashboard before a spotlight ends, with a clear warning when nothing would be current afterwards.
+* New: logged-in editors see a note on the website where a spotlight section is empty. Visitors see nothing.
+* New: shortcode builder on the settings page.
+* New: notices of the plugin appear in the block editor right after saving.
+* Improved: settings page with tabs, status as colored labels in the list, tidier edit box.
+* Improved: stricter escaping and input handling in the backend.
 
 = 2.0.0 =
 * First public release. This is the public continuation of a solution built for a client website, rewritten to work with any theme and any kind of entry.

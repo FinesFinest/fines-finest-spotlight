@@ -24,6 +24,7 @@ function ffspot_uninstall_site() {
 	delete_option( 'ffspot_last_cron_check' );
 	delete_option( 'ffspot_version' );
 	delete_transient( 'ffspot_tl_count' );
+	delete_metadata( 'user', 0, 'ffspot_reminder_hidden', '', true );
 
 	if ( ! $delete ) {
 		return;

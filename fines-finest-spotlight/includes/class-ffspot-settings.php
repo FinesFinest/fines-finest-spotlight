@@ -46,6 +46,9 @@ class FFSPOT_Settings {
 			'class_section'       => '',
 			'class_card'          => '',
 			'class_button'        => '',
+			'max_width'           => 0,
+			'side_padding'        => 0,
+			'button_theme'        => 0,
 			'button_text'         => '',
 			'details_text'        => '',
 			'title_current'       => '',
@@ -154,7 +157,10 @@ class FFSPOT_Settings {
 			$clean[ $key ] = $limit > 0 ? min( 100, $limit ) : $defaults[ $key ];
 		}
 
-		foreach ( array( 'partner_default', 'new_tab', 'delete_on_uninstall' ) as $key ) {
+		$clean['max_width']    = isset( $input['max_width'] ) ? min( 2400, absint( $input['max_width'] ) ) : 0;
+		$clean['side_padding'] = isset( $input['side_padding'] ) ? min( 200, absint( $input['side_padding'] ) ) : 0;
+
+		foreach ( array( 'partner_default', 'new_tab', 'delete_on_uninstall', 'button_theme' ) as $key ) {
 			$clean[ $key ] = empty( $input[ $key ] ) ? 0 : 1;
 		}
 
@@ -208,15 +214,18 @@ class FFSPOT_Settings {
 			)
 		);
 
-		add_settings_section( 'ffspot_design', __( 'Design', 'fines-finest-spotlight' ), array( __CLASS__, 'section_design' ), self::PAGE );
-		add_settings_section( 'ffspot_texts', __( 'Default texts', 'fines-finest-spotlight' ), array( __CLASS__, 'section_texts' ), self::PAGE );
-		add_settings_section( 'ffspot_links', __( 'Links', 'fines-finest-spotlight' ), '__return_null', self::PAGE );
-		add_settings_section( 'ffspot_cleanup', __( 'Deleting the plugin', 'fines-finest-spotlight' ), '__return_null', self::PAGE );
+		// The page renders the sections itself (tabs), so they need no callbacks here.
+		foreach ( array_keys( self::tabs() ) as $section ) {
+			add_settings_section( 'ffspot_' . $section, '', '__return_null', self::PAGE );
+		}
 
 		$fields = array(
 			array( 'design', __( 'Styling', 'fines-finest-spotlight' ), 'ffspot_design' ),
 			array( 'accent', __( 'Accent color', 'fines-finest-spotlight' ), 'ffspot_design' ),
 			array( 'radius', __( 'Corner radius', 'fines-finest-spotlight' ), 'ffspot_design' ),
+			array( 'max_width', __( 'Maximum width', 'fines-finest-spotlight' ), 'ffspot_design' ),
+			array( 'side_padding', __( 'Space left and right', 'fines-finest-spotlight' ), 'ffspot_design' ),
+			array( 'button_theme', __( 'Button from the theme', 'fines-finest-spotlight' ), 'ffspot_design' ),
 			array( 'class_section', __( 'Extra classes for the section', 'fines-finest-spotlight' ), 'ffspot_design' ),
 			array( 'class_card', __( 'Extra classes for each card', 'fines-finest-spotlight' ), 'ffspot_design' ),
 			array( 'class_button', __( 'Extra classes for the button', 'fines-finest-spotlight' ), 'ffspot_design' ),
@@ -232,7 +241,7 @@ class FFSPOT_Settings {
 			array( 'partner_default', __( 'New entries are partner links', 'fines-finest-spotlight' ), 'ffspot_links' ),
 			array( 'partner_label', __( 'Label on partner link cards', 'fines-finest-spotlight' ), 'ffspot_links' ),
 			array( 'new_tab', __( 'Open links in a new tab', 'fines-finest-spotlight' ), 'ffspot_links' ),
-			array( 'delete_on_uninstall', __( 'Remove all data', 'fines-finest-spotlight' ), 'ffspot_cleanup' ),
+			array( 'delete_on_uninstall', __( 'Remove all data', 'fines-finest-spotlight' ), 'ffspot_data' ),
 		);
 
 		foreach ( $fields as $field ) {
@@ -251,17 +260,29 @@ class FFSPOT_Settings {
 	}
 
 	/**
-	 * Intro text of the design section.
+	 * The tabs of the settings page: key => array( label, intro ).
+	 *
+	 * @return array
 	 */
-	public static function section_design() {
-		echo '<p>' . esc_html__( 'Choose how much the plugin styles the output. "Layout only" keeps the grid and spacing and leaves colors and fonts to your theme. "None" loads no stylesheet at all.', 'fines-finest-spotlight' ) . '</p>';
-	}
-
-	/**
-	 * Intro text of the texts section.
-	 */
-	public static function section_texts() {
-		echo '<p>' . esc_html__( 'These texts apply when the block or shortcode does not set its own. Leave a field empty to use the built-in default.', 'fines-finest-spotlight' ) . '</p>';
+	public static function tabs() {
+		return array(
+			'design' => array(
+				__( 'Design', 'fines-finest-spotlight' ),
+				__( 'Choose how much the plugin styles the output. "Layout only" keeps the grid and spacing and leaves colors and fonts to your theme. "None" loads no stylesheet at all.', 'fines-finest-spotlight' ),
+			),
+			'texts'  => array(
+				__( 'Default texts', 'fines-finest-spotlight' ),
+				__( 'These texts apply when the block or shortcode does not set its own. Leave a field empty to use the built-in default.', 'fines-finest-spotlight' ),
+			),
+			'links'  => array(
+				__( 'Links', 'fines-finest-spotlight' ),
+				__( 'How the buttons on the cards behave.', 'fines-finest-spotlight' ),
+			),
+			'data'   => array(
+				__( 'Deleting the plugin', 'fines-finest-spotlight' ),
+				__( 'What happens to your spotlights when you remove the plugin.', 'fines-finest-spotlight' ),
+			),
+		);
 	}
 
 	/**
@@ -281,15 +302,18 @@ class FFSPOT_Settings {
 		switch ( $key ) {
 			case 'design':
 				$options = array(
-					'plugin' => __( 'Plugin styling (layout, colors, fonts)', 'fines-finest-spotlight' ),
-					'layout' => __( 'Layout only (colors and fonts from the theme)', 'fines-finest-spotlight' ),
-					'none'   => __( 'None (the theme styles everything)', 'fines-finest-spotlight' ),
+					'plugin' => array( __( 'Plugin styling', 'fines-finest-spotlight' ), __( 'Layout, colors and fonts come from the plugin. Works out of the box.', 'fines-finest-spotlight' ) ),
+					'layout' => array( __( 'Layout only', 'fines-finest-spotlight' ), __( 'Grid and spacing from the plugin, colors and fonts from your theme.', 'fines-finest-spotlight' ) ),
+					'none'   => array( __( 'None', 'fines-finest-spotlight' ), __( 'No stylesheet at all. Your theme styles everything.', 'fines-finest-spotlight' ) ),
 				);
-				echo '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '">';
-				foreach ( $options as $option_value => $label ) {
-					echo '<option value="' . esc_attr( $option_value ) . '" ' . selected( $value, $option_value, false ) . '>' . esc_html( $label ) . '</option>';
+				echo '<fieldset class="ffspot-choices"><legend class="screen-reader-text">' . esc_html__( 'Styling', 'fines-finest-spotlight' ) . '</legend>';
+				foreach ( $options as $option_value => $option ) {
+					echo '<label class="ffspot-choice"><input type="radio" name="' . esc_attr( $name ) . '" value="' . esc_attr( $option_value ) . '" ' . checked( $value, $option_value, false ) . '>';
+					echo '<span class="ffspot-choice-art ffspot-choice-art--' . esc_attr( $option_value ) . '" aria-hidden="true"><span></span><span></span><span></span></span>';
+					echo '<span class="ffspot-choice-title">' . esc_html( $option[0] ) . '</span>';
+					echo '<span class="ffspot-choice-text">' . esc_html( $option[1] ) . '</span></label>';
 				}
-				echo '</select>';
+				echo '</fieldset>';
 				break;
 
 			case 'accent':
@@ -300,6 +324,11 @@ class FFSPOT_Settings {
 				echo '<input type="number" min="0" max="60" step="1" class="small-text" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"> px';
 				break;
 
+			case 'max_width':
+			case 'side_padding':
+				echo '<input type="number" min="0" max="' . esc_attr( 'max_width' === $key ? '2400' : '200' ) . '" step="1" class="small-text" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"> px';
+				break;
+
 			case 'limit_current':
 			case 'limit_archive':
 				echo '<input type="number" min="1" max="100" step="1" class="small-text" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '">';
@@ -308,6 +337,7 @@ class FFSPOT_Settings {
 			case 'partner_default':
 			case 'new_tab':
 			case 'delete_on_uninstall':
+			case 'button_theme':
 				echo '<label><input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="1" ' . checked( ! empty( $value ), true, false ) . '> ' . esc_html( self::checkbox_label( $key ) ) . '</label>';
 				break;
 
@@ -337,6 +367,8 @@ class FFSPOT_Settings {
 				return __( 'Mark the "partner link" box by default for new entries', 'fines-finest-spotlight' );
 			case 'new_tab':
 				return __( 'Open the links of the cards in a new tab', 'fines-finest-spotlight' );
+			case 'button_theme':
+				return __( 'Let the theme style the buttons', 'fines-finest-spotlight' );
 			case 'delete_on_uninstall':
 				return __( 'Delete all spotlights, categories and settings when the plugin is deleted', 'fines-finest-spotlight' );
 		}
@@ -355,6 +387,12 @@ class FFSPOT_Settings {
 				return __( 'Used for buttons and highlights when plugin styling is on.', 'fines-finest-spotlight' );
 			case 'radius':
 				return __( 'Rounded corners of cards and buttons. 0 means square.', 'fines-finest-spotlight' );
+			case 'max_width':
+				return __( 'How wide the content gets at most. 0 means as wide as the place it sits in. Many themes use 1100 to 1200.', 'fines-finest-spotlight' );
+			case 'side_padding':
+				return __( 'Keeps the content away from the screen edge, useful in full-width sections. 0 means no extra space.', 'fines-finest-spotlight' );
+			case 'button_theme':
+				return __( 'The plugin then leaves color, border and padding of the buttons alone and adds the standard WordPress button class. Use this when the buttons should look like the others on your website.', 'fines-finest-spotlight' );
 			case 'class_section':
 				return __( 'Optional. Your theme classes for the whole section, separated by spaces.', 'fines-finest-spotlight' );
 			case 'class_card':
@@ -376,47 +414,119 @@ class FFSPOT_Settings {
 	}
 
 	/**
-	 * Renders the settings page.
+	 * Renders the settings page: a header, tabs and one card per tab.
+	 * Without JavaScript all cards are simply shown one below the other.
 	 */
 	public static function render_page() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
+		$tabs = self::tabs();
 		?>
 		<div class="wrap ffspot-settings">
 			<h1><?php esc_html_e( 'Spotlight settings', 'fines-finest-spotlight' ); ?></h1>
+			<p class="ffspot-lead"><?php esc_html_e( 'Set the look and the texts once. Every spotlight on your website follows them.', 'fines-finest-spotlight' ); ?></p>
 			<?php settings_errors(); // Pages outside the Settings menu do not get this automatically. ?>
-			<form action="options.php" method="post">
-				<?php
-				settings_fields( self::GROUP );
-				do_settings_sections( self::PAGE );
-				submit_button();
-				?>
+
+			<nav class="nav-tab-wrapper ffspot-tabs" aria-label="<?php esc_attr_e( 'Sections of the settings', 'fines-finest-spotlight' ); ?>">
+				<?php foreach ( $tabs as $key => $tab ) : ?>
+					<a class="nav-tab" href="#ffspot-tab-<?php echo esc_attr( $key ); ?>" data-ffspot-tab="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $tab[0] ); ?></a>
+				<?php endforeach; ?>
+				<a class="nav-tab" href="#ffspot-tab-builder" data-ffspot-tab="builder"><?php esc_html_e( 'Shortcode builder', 'fines-finest-spotlight' ); ?></a>
+			</nav>
+
+			<form action="options.php" method="post" class="ffspot-form">
+				<?php settings_fields( self::GROUP ); ?>
+				<?php foreach ( $tabs as $key => $tab ) : ?>
+					<section class="ffspot-panel" id="ffspot-tab-<?php echo esc_attr( $key ); ?>" data-ffspot-panel="<?php echo esc_attr( $key ); ?>">
+						<h2><?php echo esc_html( $tab[0] ); ?></h2>
+						<p class="ffspot-panel-intro"><?php echo esc_html( $tab[1] ); ?></p>
+						<table class="form-table" role="presentation">
+							<?php do_settings_fields( self::PAGE, 'ffspot_' . $key ); ?>
+						</table>
+					</section>
+				<?php endforeach; ?>
+				<div class="ffspot-save" data-ffspot-save>
+					<?php submit_button( null, 'primary', 'submit', false ); ?>
+				</div>
 			</form>
 
-			<h2><?php esc_html_e( 'Shortcode and block', 'fines-finest-spotlight' ); ?></h2>
-			<p><?php esc_html_e( 'Add the "Spotlight" block to any page, or use the shortcode. Both show the same output.', 'fines-finest-spotlight' ); ?></p>
-			<p><code>[fines_finest_spotlight]</code> <?php esc_html_e( 'shows the current spotlights.', 'fines-finest-spotlight' ); ?></p>
-			<p><code>[fines_finest_spotlight view="archive"]</code> <?php esc_html_e( 'shows earlier spotlights.', 'fines-finest-spotlight' ); ?></p>
-			<table class="widefat striped ffspot-shortcode-table">
-				<thead>
-					<tr>
-						<th><?php esc_html_e( 'Attribute', 'fines-finest-spotlight' ); ?></th>
-						<th><?php esc_html_e( 'Values', 'fines-finest-spotlight' ); ?></th>
-						<th><?php esc_html_e( 'Meaning', 'fines-finest-spotlight' ); ?></th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr><td><code>view</code></td><td><code>current</code>, <code>archive</code></td><td><?php esc_html_e( 'Current spotlights or earlier ones. Default: current.', 'fines-finest-spotlight' ); ?></td></tr>
-					<tr><td><code>category</code></td><td><?php esc_html_e( 'Category slug, several separated by commas', 'fines-finest-spotlight' ); ?></td><td><?php esc_html_e( 'Only entries from these categories.', 'fines-finest-spotlight' ); ?></td></tr>
-					<tr><td><code>limit</code></td><td><?php esc_html_e( 'Number', 'fines-finest-spotlight' ); ?></td><td><?php esc_html_e( 'How many entries at most. Default: the numbers above.', 'fines-finest-spotlight' ); ?></td></tr>
-					<tr><td><code>title</code>, <code>intro</code></td><td><?php esc_html_e( 'Text', 'fines-finest-spotlight' ); ?></td><td><?php esc_html_e( 'Own heading and intro for this placement.', 'fines-finest-spotlight' ); ?></td></tr>
-					<tr><td><code>header</code></td><td><code>yes</code>, <code>no</code></td><td><?php esc_html_e( 'Show or hide heading and intro. Default: yes.', 'fines-finest-spotlight' ); ?></td></tr>
-					<tr><td><code>archive_url</code>, <code>archive_text</code></td><td><?php esc_html_e( 'URL, text', 'fines-finest-spotlight' ); ?></td><td><?php esc_html_e( 'Link to the page with earlier spotlights. Only shown when there are earlier ones.', 'fines-finest-spotlight' ); ?></td></tr>
-					<tr><td><code>anchor</code></td><td><?php esc_html_e( 'HTML ID', 'fines-finest-spotlight' ); ?></td><td><?php esc_html_e( 'ID of the section for links like #spotlight. Default: spotlight or spotlight-archive.', 'fines-finest-spotlight' ); ?></td></tr>
-				</tbody>
-			</table>
-			<p><?php esc_html_e( 'Example:', 'fines-finest-spotlight' ); ?> <code>[fines_finest_spotlight view="current" category="offers" limit="3" archive_url="/earlier-spotlights/"]</code></p>
+			<section class="ffspot-panel" id="ffspot-tab-builder" data-ffspot-panel="builder">
+				<h2><?php esc_html_e( 'Shortcode builder', 'fines-finest-spotlight' ); ?></h2>
+				<p class="ffspot-panel-intro"><?php esc_html_e( 'In the block editor you simply add the "Spotlight" block. For page builders and the classic editor, put the shortcode together here and paste it into your page.', 'fines-finest-spotlight' ); ?></p>
+				<?php self::render_builder(); ?>
+			</section>
+		</div>
+		<?php
+	}
+
+	/**
+	 * The shortcode builder. Nothing is saved, the script only assembles the text.
+	 */
+	private static function render_builder() {
+		$terms = get_terms(
+			array(
+				'taxonomy'   => FFSPOT_TAXONOMY,
+				'hide_empty' => false,
+			)
+		);
+		?>
+		<div class="ffspot-builder" data-ffspot-builder>
+			<div class="ffspot-builder-fields">
+				<p>
+					<label for="ffspot_b_view"><?php esc_html_e( 'What to show', 'fines-finest-spotlight' ); ?></label>
+					<select id="ffspot_b_view" data-ffspot-att="view" data-ffspot-default="current">
+						<option value="current"><?php esc_html_e( 'Current spotlights', 'fines-finest-spotlight' ); ?></option>
+						<option value="archive"><?php esc_html_e( 'Earlier spotlights', 'fines-finest-spotlight' ); ?></option>
+					</select>
+				</p>
+				<p>
+					<label for="ffspot_b_category"><?php esc_html_e( 'Category', 'fines-finest-spotlight' ); ?></label>
+					<select id="ffspot_b_category" data-ffspot-att="category" data-ffspot-default="">
+						<option value=""><?php esc_html_e( 'All categories', 'fines-finest-spotlight' ); ?></option>
+						<?php if ( is_array( $terms ) ) : ?>
+							<?php foreach ( $terms as $term ) : ?>
+								<option value="<?php echo esc_attr( $term->slug ); ?>"><?php echo esc_html( $term->name ); ?></option>
+							<?php endforeach; ?>
+						<?php endif; ?>
+					</select>
+				</p>
+				<p>
+					<label for="ffspot_b_limit"><?php esc_html_e( 'How many at most', 'fines-finest-spotlight' ); ?></label>
+					<input type="number" min="1" max="100" step="1" class="small-text" id="ffspot_b_limit" data-ffspot-att="limit" data-ffspot-default="">
+					<span class="description"><?php esc_html_e( 'Empty: the number from the settings.', 'fines-finest-spotlight' ); ?></span>
+				</p>
+				<p>
+					<label for="ffspot_b_title"><?php esc_html_e( 'Own heading', 'fines-finest-spotlight' ); ?></label>
+					<input type="text" class="regular-text" id="ffspot_b_title" data-ffspot-att="title" data-ffspot-default="">
+				</p>
+				<p>
+					<label for="ffspot_b_intro"><?php esc_html_e( 'Own intro', 'fines-finest-spotlight' ); ?></label>
+					<input type="text" class="regular-text" id="ffspot_b_intro" data-ffspot-att="intro" data-ffspot-default="">
+				</p>
+				<p>
+					<label><input type="checkbox" id="ffspot_b_header" data-ffspot-att="header" data-ffspot-default="yes" data-ffspot-on="yes" data-ffspot-off="no" checked> <?php esc_html_e( 'Show heading and intro', 'fines-finest-spotlight' ); ?></label>
+				</p>
+				<p data-ffspot-only="current">
+					<label for="ffspot_b_archive_url"><?php esc_html_e( 'Link to the page with earlier spotlights', 'fines-finest-spotlight' ); ?></label>
+					<input type="text" class="regular-text" id="ffspot_b_archive_url" data-ffspot-att="archive_url" data-ffspot-default="" placeholder="/earlier-spotlights/">
+					<span class="description"><?php esc_html_e( 'Only shown when there are earlier spotlights.', 'fines-finest-spotlight' ); ?></span>
+				</p>
+				<p>
+					<label for="ffspot_b_anchor"><?php esc_html_e( 'ID of the section', 'fines-finest-spotlight' ); ?></label>
+					<input type="text" class="regular-text" id="ffspot_b_anchor" data-ffspot-att="anchor" data-ffspot-default="" placeholder="spotlight">
+					<span class="description"><?php esc_html_e( 'For links like #spotlight. Empty: spotlight or spotlight-archive.', 'fines-finest-spotlight' ); ?></span>
+				</p>
+			</div>
+			<div class="ffspot-builder-result">
+				<p class="ffspot-builder-label"><?php esc_html_e( 'Your shortcode', 'fines-finest-spotlight' ); ?></p>
+				<code class="ffspot-builder-output" data-ffspot-output>[fines_finest_spotlight]</code>
+				<p>
+					<button type="button" class="button button-primary" data-ffspot-copy><?php esc_html_e( 'Copy', 'fines-finest-spotlight' ); ?></button>
+					<span class="ffspot-builder-status" role="status" aria-live="polite" data-ffspot-copied="<?php esc_attr_e( 'Copied. Paste it into your page.', 'fines-finest-spotlight' ); ?>" data-ffspot-failed="<?php esc_attr_e( 'Copying did not work. Mark the text and copy it by hand.', 'fines-finest-spotlight' ); ?>"></span>
+				</p>
+				<noscript><p><?php esc_html_e( 'The builder needs JavaScript. Without it, use [fines_finest_spotlight] for current and [fines_finest_spotlight view="archive"] for earlier spotlights.', 'fines-finest-spotlight' ); ?></p></noscript>
+			</div>
 		</div>
 		<?php
 	}
