@@ -1,0 +1,63 @@
+name: Release-ZIP bauen
+
+# Laeuft bei jedem Tag der Form v2.1.0: prueft, dass der Tag zur Plugin-Version passt,
+# baut per git archive zwei ZIPs und haengt sie an ein GitHub-Release:
+#   fines-finest-spotlight.zip        fuer Kundinnen und die eigene Seite, mit deutscher Uebersetzung
+#   fines-finest-spotlight-wporg.zip  Verzeichnis-Fassung ohne languages/ und ohne Kopfzeile Domain Path
+# In beiden steckt nur der Plugin-Ordner fines-finest-spotlight/.
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag gegen Plugin-Version pruefen
+        run: bash .github/scripts/check-version.sh "$GITHUB_REF_NAME"
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Syntax pruefen
+        run: |
+          for f in $(find fines-finest-spotlight tests -name '*.php'); do php -l "$f" >/dev/null || exit 1; done
+          echo "php -l ohne Fehler"
+
+      - name: Tests
+        run: php tests/test-status.php
+
+      - name: Beide ZIPs bauen
+        run: |
+          # Gleiches Ergebnis wie lokal bash bin/build-zip.sh --wporg, nur aus dem Tag statt aus dem Arbeitsordner.
+          bash .github/scripts/build-packages.sh "$GITHUB_REF_NAME"
+          unzip -l build/fines-finest-spotlight.zip | head -15
+          unzip -l build/fines-finest-spotlight-wporg.zip | head -15
+
+      - name: Changelog aus readme.txt auslesen
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          awk -v v="$V" '$0 == "= " v " =" { f = 1; next } f && /^(= |== )/ { exit } f' fines-finest-spotlight/readme.txt > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "Keine Changelog-Eintraege fuer $V in readme.txt gefunden." > release-notes.md
+          fi
+          cat release-notes.md
+
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Wird ein Tag neu gesetzt, ersetzt das neue Release das alte statt zu scheitern.
+          gh release delete "$GITHUB_REF_NAME" --yes 2>/dev/null || true
+          gh release create "$GITHUB_REF_NAME" build/fines-finest-spotlight.zip build/fines-finest-spotlight-wporg.zip \
+            --title "Version ${GITHUB_REF_NAME#v}" \
+            --notes-file release-notes.md

@@ -1,0 +1,76 @@
+name: Bei wordpress.org veroeffentlichen
+
+# Laeuft bei jedem Tag der Form v2.1.0, parallel zum Release-Workflow, und auf Wunsch von Hand
+# (Actions, "Bei wordpress.org veroeffentlichen", "Run workflow", Tag eintragen).
+# Schiebt die Verzeichnis-Fassung (ohne languages/, ohne Domain Path) in das SVN-Repository
+# von wordpress.org: trunk, tags/<Version> und die Bilder aus .wordpress-org als assets.
+#
+# Solange die Secrets SVN_USERNAME und SVN_PASSWORD fehlen, tut der Lauf nichts und sagt das:
+# Nach einem Tag ueberspringt er sich mit einer Warnung, von Hand gestartet wird er rot.
+# Beide traegt Fine erst nach der Freigabe durch das Plugin-Team ein: Settings, Secrets and
+# variables, Actions. SVN_PASSWORD ist das eigene SVN-Passwort aus dem wordpress.org-Profil,
+# nicht das Konto-Passwort.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag, der veroeffentlicht werden soll, etwa v2.1.0'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+      SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+      TAG_INPUT: ${{ github.event.inputs.tag }}
+    steps:
+      - name: Secrets vorhanden?
+        id: secrets
+        run: |
+          FEHLT=""
+          [ -z "$SVN_USERNAME" ] && FEHLT="$FEHLT SVN_USERNAME"
+          [ -z "$SVN_PASSWORD" ] && FEHLT="$FEHLT SVN_PASSWORD"
+          if [ -n "$FEHLT" ]; then
+            echo "vorhanden=nein" >> "$GITHUB_OUTPUT"
+            # Von Hand gestartet heisst: Jemand will veroeffentlichen. Dann ist ein fehlendes Secret ein Fehler.
+            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+              echo "::error::Nichts veroeffentlicht. Es fehlt als Repository-Secret:$FEHLT (Settings, Secrets and variables, Actions, Reiter Secrets)."
+              exit 1
+            fi
+            echo "::warning::Veroeffentlichung bei wordpress.org uebersprungen. Es fehlt als Repository-Secret:$FEHLT"
+          else
+            echo "vorhanden=ja" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.vorhanden == 'ja'
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Tag gegen Plugin-Version pruefen
+        if: steps.secrets.outputs.vorhanden == 'ja'
+        run: bash .github/scripts/check-version.sh "${TAG_INPUT:-$GITHUB_REF_NAME}"
+
+      - name: Verzeichnis-Fassung bauen
+        if: steps.secrets.outputs.vorhanden == 'ja'
+        run: |
+          # Gleicher Stand wie das wporg-ZIP des Releases.
+          bash .github/scripts/build-packages.sh HEAD
+          ls build/wporg/fines-finest-spotlight
+
+      - name: In das SVN von wordpress.org uebertragen
+        if: steps.secrets.outputs.vorhanden == 'ja'
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SLUG: fines-finest-spotlight
+          VERSION: ${{ env.PLUGIN_VERSION }}
+          BUILD_DIR: build/wporg/fines-finest-spotlight
+          ASSETS_DIR: .wordpress-org

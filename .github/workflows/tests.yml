@@ -1,0 +1,57 @@
+name: Pruefen
+
+# Bei jedem Push auf main und jedem Pull Request: Syntax fuer die unterstuetzten PHP-Versionen,
+# der Logiktest der Status-Berechnung und der Plugin Check von wordpress.org.
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  syntax:
+    name: php -l mit PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: [ '7.4', '8.0', '8.3' ]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Syntax pruefen
+        run: |
+          # Nur der Plugin-Ordner: Was dort liegt, muss auf jeder unterstuetzten PHP-Version laufen.
+          for f in $(find fines-finest-spotlight -name '*.php'); do
+            php -l "$f" >/dev/null || exit 1
+          done
+          echo "php -l ohne Fehler"
+
+  tests:
+    name: Logiktest mit PHP 8.3
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Tests
+        run: php tests/test-status.php
+
+  plugin-check:
+    name: Plugin Check (Fassung fuer wordpress.org)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verzeichnis-Fassung bauen
+        run: |
+          # Wie im Release-Workflow: ohne languages/ und ohne Domain Path, so wie das Plugin bei wordpress.org laege.
+          bash .github/scripts/build-packages.sh HEAD
+      - uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: build/wporg/fines-finest-spotlight
+          ignore-warnings: true
