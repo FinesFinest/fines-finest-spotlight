@@ -4,3 +4,5 @@
 *.log
 .DS_Store
 Thumbs.db
+/build/
+release-notes.md
