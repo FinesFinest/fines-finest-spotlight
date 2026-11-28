@@ -219,7 +219,7 @@ class FFSPOT_Quick {
 								<?php if ( $can_upload ) : ?>
 									<p class="ffspot-quick-media-buttons" data-ffspot-media-buttons hidden>
 										<button type="button" class="button" data-ffspot-media-choose><?php esc_html_e( 'Choose or upload an image', 'fines-finest-spotlight' ); ?></button>
-										<button type="button" class="button-link ffspot-quick-remove" data-ffspot-media-remove <?php echo $v['image_id'] ? '' : 'hidden'; ?>><?php esc_html_e( 'Remove the image', 'fines-finest-spotlight' ); ?></button>
+										<button type="button" class="button-link ffspot-quick-remove" data-ffspot-media-remove <?php echo esc_attr( $v['image_id'] ? '' : 'hidden' ); ?>><?php esc_html_e( 'Remove the image', 'fines-finest-spotlight' ); ?></button>
 									</p>
 									<p class="ffspot-quick-field">
 										<label for="ffspot_q_image_url"><?php esc_html_e( 'Or get the image from a web address', 'fines-finest-spotlight' ); ?></label>
@@ -402,6 +402,9 @@ class FFSPOT_Quick {
 		} elseif ( FFSPOT_Query::SCHEDULED === $state ) {
 			/* translators: 1: title of the spotlight, 2: date */
 			FFSPOT_Admin::add_notice( 'success', sprintf( __( '"%1$s" is saved. It shows up from %2$s.', 'fines-finest-spotlight' ), $title, FFSPOT_Admin::format_date( $sent['from'] ) ) );
+		} elseif ( $sent['current'] && '' !== $sent['until'] ) {
+			/* translators: 1: title of the spotlight, 2: date */
+			FFSPOT_Admin::add_notice( 'warning', sprintf( __( '"%1$s" is marked as current, but its end date %2$s has passed. It stays in the review until you change the date.', 'fines-finest-spotlight' ), $title, FFSPOT_Admin::format_date( $sent['until'] ) ) );
 		} else {
 			/* translators: %s: title of the spotlight */
 			FFSPOT_Admin::add_notice( 'success', sprintf( __( '"%s" is saved and in the review of earlier spotlights.', 'fines-finest-spotlight' ), $title ) );

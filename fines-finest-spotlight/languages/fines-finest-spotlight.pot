@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T13:05:01+00:00\n"
+"POT-Creation-Date: 2026-11-28T13:12:21+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: fines-finest-spotlight\n"
@@ -108,7 +108,7 @@ msgstr ""
 
 #: includes/class-ffspot-admin.php:176
 #: includes/class-ffspot-admin.php:178
-#: includes/class-ffspot-admin.php:389
+#: includes/class-ffspot-admin.php:392
 msgid "Order"
 msgstr ""
 
@@ -117,7 +117,7 @@ msgid "Lower numbers come first. Same number: newest first."
 msgstr ""
 
 #: includes/class-ffspot-admin.php:186
-#: includes/class-ffspot-admin.php:383
+#: includes/class-ffspot-admin.php:386
 #: includes/class-ffspot-quick.php:215
 msgid "Image"
 msgstr ""
@@ -136,7 +136,7 @@ msgstr ""
 
 #. translators: %s: date
 #: includes/class-ffspot-admin.php:219
-#: includes/class-ffspot-admin.php:432
+#: includes/class-ffspot-admin.php:435
 #, php-format
 msgid "until %s"
 msgstr ""
@@ -174,61 +174,69 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/class-ffspot-admin.php:305
-#: includes/class-ffspot-quick.php:410
+#: includes/class-ffspot-quick.php:413
 msgid "The end date is before the start date. The entry is saved, but it will never be current this way."
 msgstr ""
 
-#: includes/class-ffspot-admin.php:323
+#. translators: 1: title of the spotlight, 2: date
+#: includes/class-ffspot-admin.php:308
+#: includes/class-ffspot-admin.php:513
+#: includes/class-ffspot-quick.php:407
+#, php-format
+msgid "\"%1$s\" is marked as current, but its end date %2$s has passed. It stays in the review until you change the date."
+msgstr ""
+
+#: includes/class-ffspot-admin.php:326
 msgid "The image was not loaded: your account may not upload files."
 msgstr ""
 
-#: includes/class-ffspot-admin.php:327
+#: includes/class-ffspot-admin.php:330
 msgid "The image was not loaded: this spotlight already has an image. Remove it first."
 msgstr ""
 
 #. translators: %s: error message from WordPress
-#: includes/class-ffspot-admin.php:340
+#: includes/class-ffspot-admin.php:343
 #, php-format
 msgid "The image could not be loaded: %s"
 msgstr ""
 
-#: includes/class-ffspot-admin.php:346
+#: includes/class-ffspot-admin.php:349
 msgid "The image was added to the media library and set as the spotlight image."
 msgstr ""
 
-#: includes/class-ffspot-admin.php:387
+#: includes/class-ffspot-admin.php:390
 msgid "Status"
 msgstr ""
 
-#: includes/class-ffspot-admin.php:388
+#: includes/class-ffspot-admin.php:391
 msgid "Period"
 msgstr ""
 
-#: includes/class-ffspot-admin.php:414
+#: includes/class-ffspot-admin.php:417
 msgid "Not published"
 msgstr ""
 
 #. translators: %s: date
-#: includes/class-ffspot-admin.php:429
+#: includes/class-ffspot-admin.php:432
 #, php-format
 msgid "from %s"
 msgstr ""
 
-#: includes/class-ffspot-admin.php:468
+#: includes/class-ffspot-admin.php:471
 msgid "Change the dates"
 msgstr ""
 
-#: includes/class-ffspot-admin.php:476
+#: includes/class-ffspot-admin.php:479
 msgid "Move to the review"
 msgstr ""
 
-#: includes/class-ffspot-admin.php:476
+#: includes/class-ffspot-admin.php:479
 msgid "Put in the spotlight"
 msgstr ""
 
-#: includes/class-ffspot-admin.php:489
-#: includes/class-ffspot-admin.php:705
-#: includes/class-ffspot-admin.php:767
+#: includes/class-ffspot-admin.php:492
+#: includes/class-ffspot-admin.php:708
+#: includes/class-ffspot-admin.php:770
 #: includes/class-ffspot-migration.php:145
 #: includes/class-ffspot-quick.php:160
 #: includes/class-ffspot-quick.php:306
@@ -237,100 +245,94 @@ msgid "You are not allowed to do this."
 msgstr ""
 
 #. translators: %s: title of the spotlight
-#: includes/class-ffspot-admin.php:501
+#: includes/class-ffspot-admin.php:504
 #, php-format
 msgid "\"%s\" is now in the review of earlier spotlights."
 msgstr ""
 
 #. translators: %s: title of the spotlight
-#: includes/class-ffspot-admin.php:504
+#: includes/class-ffspot-admin.php:507
 #, php-format
 msgid "\"%s\" is now in the spotlight."
 msgstr ""
 
 #. translators: 1: title of the spotlight, 2: date
-#: includes/class-ffspot-admin.php:507
+#: includes/class-ffspot-admin.php:510
 #, php-format
 msgid "\"%1$s\" is marked as current. It shows up from %2$s, its start date."
 msgstr ""
 
-#. translators: 1: title of the spotlight, 2: date
-#: includes/class-ffspot-admin.php:510
-#, php-format
-msgid "\"%1$s\" is marked as current, but its end date %2$s has passed. It stays in the review until you change the date."
-msgstr ""
-
-#: includes/class-ffspot-admin.php:551
-#: includes/class-ffspot-admin.php:604
+#: includes/class-ffspot-admin.php:554
+#: includes/class-ffspot-admin.php:607
 msgid "Spotlight:"
 msgstr ""
 
 #. translators: %s: date
-#: includes/class-ffspot-admin.php:654
+#: includes/class-ffspot-admin.php:657
 #, php-format
 msgid "Spotlight: from %s nothing is current any more."
 msgstr ""
 
-#: includes/class-ffspot-admin.php:656
+#: includes/class-ffspot-admin.php:659
 msgid "Spotlight: an entry ends soon."
 msgstr ""
 
 #. translators: 1: "ends in 3 days", 2: date
-#: includes/class-ffspot-admin.php:672
+#: includes/class-ffspot-admin.php:675
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
-#: includes/class-ffspot-admin.php:680
+#: includes/class-ffspot-admin.php:683
 msgid "The section with the current spotlights then disappears from your website by itself. Extend the date or add a new spotlight if it should stay."
 msgstr ""
 
-#: includes/class-ffspot-admin.php:682
+#: includes/class-ffspot-admin.php:685
 msgid "Other spotlights stay current, so the section stays on your website."
 msgstr ""
 
-#: includes/class-ffspot-admin.php:688
+#: includes/class-ffspot-admin.php:691
 msgid "Add a new spotlight"
 msgstr ""
 
-#: includes/class-ffspot-admin.php:691
+#: includes/class-ffspot-admin.php:694
 #: includes/class-ffspot-render.php:461
 msgid "Open the spotlights"
 msgstr ""
 
-#: includes/class-ffspot-admin.php:693
+#: includes/class-ffspot-admin.php:696
 msgid "Hide this note"
 msgstr ""
 
-#: includes/class-ffspot-admin.php:734
+#: includes/class-ffspot-admin.php:737
 msgid "Fines Finest Spotlight is ready. Three steps to your first spotlight:"
 msgstr ""
 
 #. translators: %s: link to "Add new spotlight"
-#: includes/class-ffspot-admin.php:740
+#: includes/class-ffspot-admin.php:743
 #, php-format
 msgid "Create an entry under %s. Give it a title, a short text and an image."
 msgstr ""
 
-#: includes/class-ffspot-admin.php:741
+#: includes/class-ffspot-admin.php:744
 msgid "Spotlights → Quick add"
 msgstr ""
 
-#: includes/class-ffspot-admin.php:745
+#: includes/class-ffspot-admin.php:748
 msgid "Put the \"Spotlight\" block on a page. Without the block editor use the shortcode [fines_finest_spotlight]."
 msgstr ""
 
 #. translators: %s: link to the settings page
-#: includes/class-ffspot-admin.php:750
+#: includes/class-ffspot-admin.php:753
 #, php-format
 msgid "Choose colors, texts and how much the plugin styles under %s."
 msgstr ""
 
-#: includes/class-ffspot-admin.php:751
+#: includes/class-ffspot-admin.php:754
 msgid "Spotlights → Settings"
 msgstr ""
 
-#: includes/class-ffspot-admin.php:756
+#: includes/class-ffspot-admin.php:759
 msgid "Got it, do not show again"
 msgstr ""
 
@@ -702,7 +704,7 @@ msgid "\"%1$s\" is saved. It shows up from %2$s."
 msgstr ""
 
 #. translators: %s: title of the spotlight
-#: includes/class-ffspot-quick.php:407
+#: includes/class-ffspot-quick.php:410
 #, php-format
 msgid "\"%s\" is saved and in the review of earlier spotlights."
 msgstr ""

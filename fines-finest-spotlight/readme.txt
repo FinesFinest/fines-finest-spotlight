@@ -125,6 +125,12 @@ Yes. A German translation exists and is maintained by the author. In the WordPre
 
 Nothing, unless you turn on "Remove all data" under Spotlights → Settings before you delete the plugin. Then spotlights, categories and settings go. Images always stay in the media library. Updates and deactivation never delete anything.
 
+== External services ==
+
+This plugin does not connect to any service by itself.
+
+There is one optional field, "Get the image from a web address", on the edit screen and in the quick form. If an administrator or editor enters the address of an image there and saves, the website downloads that one file from the server named in the address, using the WordPress function `media_sideload_image()`, and stores it in the media library. The request is sent only to the server the user entered, only at that moment, and contains nothing but the request for that file. Which terms and privacy policy apply depends on the server the user chooses. Without an address in that field the plugin makes no outgoing requests.
+
 == Screenshots ==
 
 1. One current spotlight: image left, text right.

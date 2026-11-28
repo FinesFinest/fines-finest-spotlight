@@ -303,6 +303,9 @@ class FFSPOT_Admin {
 
 		if ( '' !== $from && '' !== $until && $until < $from ) {
 			self::add_notice( 'warning', __( 'The end date is before the start date. The entry is saved, but it will never be current this way.', 'fines-finest-spotlight' ) );
+		} elseif ( ! empty( $_POST['ffspot_current'] ) && '' !== $until && $until < FFSPOT_Query::today() && 'publish' === $post->post_status ) {
+			/* translators: 1: title of the spotlight, 2: date */
+			self::add_notice( 'warning', sprintf( __( '"%1$s" is marked as current, but its end date %2$s has passed. It stays in the review until you change the date.', 'fines-finest-spotlight' ), get_the_title( $post_id ), self::format_date( $until ) ) );
 		}
 
 		$image_url = isset( $_POST['ffspot_image_url'] ) ? FFSPOT_Post_Type::sanitize_link( esc_url_raw( wp_unslash( $_POST['ffspot_image_url'] ) ) ) : '';
@@ -465,7 +468,7 @@ class FFSPOT_Admin {
 
 		if ( $fields['current'] && FFSPOT_Query::ARCHIVE === $status ) {
 			// The flag is set, the end date has passed. Only new dates bring it back.
-			echo '<a class="ffspot-toggle" href="' . esc_url( (string) get_edit_post_link( $post_id ) ) . '">' . esc_html__( 'Change the dates', 'fines-finest-spotlight' ) . '</a>';
+			echo '<a class="ffspot-toggle" href="' . esc_url( FFSPOT_Quick::url( $post_id ) ) . '">' . esc_html__( 'Change the dates', 'fines-finest-spotlight' ) . '</a>';
 			return;
 		}
 
@@ -662,7 +665,7 @@ class FFSPOT_Admin {
 				<?php foreach ( $soon['ending'] as $row ) : ?>
 					<li>
 						<?php
-						$edit = get_edit_post_link( $row['id'] );
+						$edit = current_user_can( 'edit_post', $row['id'] ) ? FFSPOT_Quick::url( $row['id'] ) : '';
 						if ( $edit ) {
 							echo '<a href="' . esc_url( $edit ) . '">' . esc_html( get_the_title( $row['id'] ) ) . '</a>';
 						} else {

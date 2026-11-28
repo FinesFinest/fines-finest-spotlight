@@ -51,3 +51,18 @@
 		show( '', '' );
 	} );
 }() );
+
+/* The end date cannot be picked before the start date. */
+( function () {
+	'use strict';
+	var from = document.getElementById( 'ffspot_q_from' );
+	var until = document.getElementById( 'ffspot_q_until' );
+	if ( ! from || ! until ) {
+		return;
+	}
+	function sync() {
+		until.min = from.value || '';
+	}
+	from.addEventListener( 'change', sync );
+	sync();
+}() );
