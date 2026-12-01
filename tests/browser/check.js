@@ -401,19 +401,24 @@ async function admin( browser ) {
 	check( 'reminder: pill says ends in 3 days', ( await row( 'Aloe Vera Gel' ).locator( '.ffspot-status--ending' ).innerText() ).includes( 'ends in 3 days' ) );
 	await page.screenshot( { path: `${ SHOTS }/admin-list-reminder.png`, fullPage: true } );
 	await page.goto( BASE + '/wp-admin/index.php' );
-	check( 'reminder: not on the dashboard while others stay current', await page.locator( '.ffspot-reminder' ).count() === 0 );
+	check( 'dashboard: no plugin notice, only the widget', await page.locator( '.notice' ).filter( { hasText: 'Spotlight' } ).count() === 0 && await page.locator( '#ffspot_dashboard' ).count() === 1 );
+	check( 'dashboard widget: lists the ending entry, no warning while others stay', ( await page.locator( '#ffspot_dashboard' ).innerText() ).includes( 'ends in 3 days' ) && await page.locator( '#ffspot_dashboard .ffspot-widget-warning' ).count() === 0 );
 	const others = wp( 'post list --post_type=ffspot_item --post_status=publish --meta_key=_ffspot_current --meta_value=1 --field=ID' ).split( /\s+/ ).filter( ( id ) => id && id !== aloe );
 	others.forEach( ( id ) => wp( `post meta update ${ id } _ffspot_current 0` ) );
 	await page.goto( BASE + '/wp-admin/index.php' );
-	check( 'reminder: warning on the dashboard when nothing stays', await page.locator( '.ffspot-reminder.notice-warning' ).count() === 1 && ( await page.locator( '.ffspot-reminder' ).innerText() ).includes( 'nothing is current any more' ) );
-	await page.screenshot( { path: `${ SHOTS }/admin-dashboard-reminder.png`, fullPage: false } );
+	check( 'dashboard widget: warning when nothing stays', ( await page.locator( '#ffspot_dashboard .ffspot-widget-warning' ).innerText() ).includes( 'nothing is current any more' ) );
+	check( 'dashboard: still no notice', await page.locator( '.notice' ).filter( { hasText: 'Spotlight' } ).count() === 0 );
+	await page.locator( '#ffspot_dashboard' ).screenshot( { path: `${ SHOTS }/admin-dashboard-widget.png` } );
+	await page.goto( list );
+	check( 'reminder in the list: warning when nothing stays', await page.locator( '.ffspot-reminder.notice-warning' ).count() === 1 );
 	await Promise.all( [ page.waitForNavigation(), page.click( '.ffspot-reminder-hide' ) ] );
 	check( 'reminder: hidden after "Hide this note"', await page.locator( '.ffspot-reminder' ).count() === 0 );
-	await page.goto( list );
-	check( 'reminder: stays hidden in the list', await page.locator( '.ffspot-reminder' ).count() === 0 );
 	wp( `post meta update ${ aloe } _ffspot_until ${ day( 2 ) }` );
 	await page.goto( list );
 	check( 'reminder: back when the situation changes', await page.locator( '.ffspot-reminder' ).count() === 1 );
+	// Notices of the plugin never appear on other admin pages.
+	await page.goto( BASE + '/wp-admin/edit.php' );
+	check( 'no plugin notice on the posts list', await page.locator( '.notice' ).filter( { hasText: 'Spotlight' } ).count() === 0 );
 	others.forEach( ( id ) => wp( `post meta update ${ id } _ffspot_current 1` ) );
 	wp( `post meta update ${ aloe } _ffspot_until ${ day( 20 ) }` );
 

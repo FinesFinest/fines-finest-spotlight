@@ -4,7 +4,7 @@ Tags: spotlight, featured, affiliate, seasonal, products
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,7 +36,7 @@ Each spotlight has a title, an image, a short text, a longer text behind a toggl
 * Partner links get rel="sponsored" and an optional label like "Ad". You decide per entry
 * Maximum width, side space and "buttons from the theme" as settings, so it fits your layout without CSS
 * Move an entry in or out of the spotlight with one click in the list
-* A reminder in the backend before a spotlight ends and nothing would be current afterwards
+* A reminder in the list of spotlights before an entry ends, and a dashboard widget that warns when nothing would be current afterwards
 * A note for logged-in editors on the website where an empty spotlight section sits. Visitors never see it
 * A shortcode builder on the settings page: choose, copy, paste
 * A quick form: title, text, image, link and dates of a spotlight on one plain page, without the editor
@@ -99,7 +99,7 @@ Not by itself. There is one optional field on the edit screen, "Get the image fr
 
 = The section is empty. How do I notice? =
 
-On the website, logged-in users who can edit posts see a small note where the empty section sits, with a link to the spotlights. Visitors see nothing. In the backend the list of spotlights and the dashboard remind you up to seven days before the last current spotlight ends. Developers can switch the note on the website off with the filter `ffspot_show_editor_hint`.
+On the website, logged-in users who can edit posts see a small note where the empty section sits, with a link to the spotlights. Visitors see nothing. In the backend the list of spotlights reminds you up to seven days before an entry ends, and the Spotlight widget on the dashboard warns you when nothing would be current afterwards. You can hide the widget under Screen Options. Developers can switch the note on the website off with the filter `ffspot_show_editor_hint`.
 
 = What does "partner link" mean? =
 
@@ -143,11 +143,15 @@ There is one optional field, "Get the image from a web address", on the edit scr
 
 == Changelog ==
 
+= 2.1.1 =
+* Changed: notices of the plugin only appear on its own screens. The welcome and migration hints also show on the Plugins page.
+* Changed: the warning on the dashboard is now a regular dashboard widget that you can move or hide.
+
 = 2.1.0 =
 * New: settings for maximum width and space left and right.
 * New: setting "Button from the theme". The buttons then get the standard WordPress button class and no colors from the plugin.
 * New: move an entry in or out of the spotlight directly in the list.
-* New: reminder in the list and on the dashboard before a spotlight ends, with a clear warning when nothing would be current afterwards.
+* New: reminder in the list before a spotlight ends, with a clear warning when nothing would be current afterwards.
 * New: logged-in editors see a note on the website where a spotlight section is empty. Visitors see nothing.
 * New: shortcode builder on the settings page.
 * New: quick form under Spotlights → Quick add to create or change a spotlight on one page.

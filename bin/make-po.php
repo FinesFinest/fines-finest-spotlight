@@ -290,6 +290,9 @@ $de = array(
 	'"%s" is saved and in the spotlight.' => '„%s“ ist gespeichert und steht im Spotlight.',
 	'"%1$s" is saved. It shows up from %2$s.' => '„%1$s“ ist gespeichert. Es erscheint ab dem %2$s.',
 	'"%s" is saved and in the review of earlier spotlights.' => '„%s“ ist gespeichert und steht im Rückblick.',
+	'%d spotlight is current.' => array( '%d Spotlight ist aktuell.', '%d Spotlights sind aktuell.' ),
+	'From %s nothing is current any more. The section then disappears from your website.' => 'Ab dem %s ist nichts mehr aktuell. Der Bereich verschwindet dann von deiner Website.',
+	'Nothing is in the spotlight right now, so the section is hidden on your website.' => 'Gerade ist nichts im Spotlight, der Bereich ist auf deiner Website ausgeblendet.',
 );
 
 function po_unquote( $s ) {
@@ -332,7 +335,7 @@ foreach ( $entries as $index => $entry ) {
 	// Header entry.
 	if ( '' === $fields['msgid'] && 0 === $index + count( $out ) ) {
 		$header = "msgid \"\"\nmsgstr \"\"\n"
-			. "\"Project-Id-Version: Fines Finest Spotlight 2.1.0\\n\"\n"
+			. "\"Project-Id-Version: Fines Finest Spotlight 2.1.1\\n\"\n"
 			. "\"Report-Msgid-Bugs-To: https://fines-finest.com/\\n\"\n"
 			. "\"POT-Creation-Date: " . ( preg_match( '/POT-Creation-Date: ([^\\\\]+)/', $pot, $pm ) ? $pm[1] : '' ) . "\\n\"\n"
 			. "\"PO-Revision-Date: " . gmdate( 'Y-m-d H:i+0000' ) . "\\n\"\n"

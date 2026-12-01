@@ -180,3 +180,9 @@
 @media (max-width: 782px) {
 	.ffspot-quick-actions { position: static; }
 }
+
+/* ---------- Dashboard widget ---------- */
+.ffspot-widget .ffspot-widget-count { margin-top: 0; font-size: 14px; font-weight: 600; }
+.ffspot-widget .ffspot-widget-warning { display: flex; gap: 6px; padding: 8px 10px; border-left: 4px solid #dba617; background: #fcf9e8; }
+.ffspot-widget .ffspot-widget-warning .dashicons { flex: none; color: #996800; }
+.ffspot-widget .ffspot-reminder-actions { margin-bottom: 0; }

@@ -36,6 +36,25 @@ class FFSPOT_Admin {
 		add_action( 'admin_post_ffspot_toggle_current', array( __CLASS__, 'toggle_current' ) );
 		add_action( 'admin_post_ffspot_hide_reminder', array( __CLASS__, 'hide_reminder' ) );
 		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'enqueue_editor' ) );
+		add_action( 'wp_dashboard_setup', array( __CLASS__, 'add_dashboard_widget' ) );
+	}
+
+	/**
+	 * Whether the current admin screen belongs to this plugin (list, editor, categories, settings, quick form).
+	 * The plugin prints its notices only there, plus the welcome and migration hints on the Plugins page.
+	 *
+	 * @param bool $or_plugins Also accept the Plugins page.
+	 * @return bool
+	 */
+	public static function is_own_screen( $or_plugins = false ) {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen ) {
+			return false;
+		}
+		if ( FFSPOT_POST_TYPE === $screen->post_type ) {
+			return true;
+		}
+		return $or_plugins && 'plugins' === $screen->id;
 	}
 
 	/**
@@ -603,17 +622,21 @@ class FFSPOT_Admin {
 		if ( ! self::is_document_request() ) {
 			return;
 		}
+		self::welcome_notice();
+		if ( ! self::is_own_screen() ) {
+			// Queued notices wait for the next spotlight screen. Other admin pages stay untouched.
+			return;
+		}
 		foreach ( self::take_notices() as $notice ) {
 			echo '<div class="notice notice-' . esc_attr( $notice['type'] ) . ' is-dismissible"><p><strong>' . esc_html__( 'Spotlight:', 'fines-finest-spotlight' ) . '</strong> ' . wp_kses_post( $notice['message'] ) . '</p></div>';
 		}
 
 		self::reminder_notice();
-		self::welcome_notice();
 	}
 
 	/**
-	 * Reminder before a spotlight ends. On the dashboard only when nothing would be current afterwards,
-	 * in the list of spotlights for every entry that ends within the next days.
+	 * Reminder before a spotlight ends, in the list of spotlights only.
+	 * The dashboard gets a widget instead (see dashboard_widget()), which people can hide.
 	 */
 	private static function reminder_notice() {
 		if ( ! current_user_can( 'edit_posts' ) ) {
@@ -623,9 +646,7 @@ class FFSPOT_Admin {
 		if ( ! $screen ) {
 			return;
 		}
-		$on_list      = 'edit-' . FFSPOT_POST_TYPE === $screen->id;
-		$on_dashboard = 'dashboard' === $screen->id;
-		if ( ! $on_list && ! $on_dashboard ) {
+		if ( 'edit-' . FFSPOT_POST_TYPE !== $screen->id ) {
 			return;
 		}
 
@@ -634,9 +655,6 @@ class FFSPOT_Admin {
 			return;
 		}
 		$gap = '' !== $soon['gap_from'];
-		if ( $on_dashboard && ! $gap ) {
-			return;
-		}
 
 		$signature = md5( (string) wp_json_encode( $soon ) );
 		if ( get_user_meta( get_current_user_id(), self::REMINDER_META, true ) === $signature ) {
@@ -645,7 +663,6 @@ class FFSPOT_Admin {
 
 		$hide_url = wp_nonce_url( admin_url( 'admin-post.php?action=ffspot_hide_reminder&sig=' . $signature ), 'ffspot_hide_reminder' );
 		$new_url  = FFSPOT_Quick::url();
-		$list_url = admin_url( 'edit.php?post_type=' . FFSPOT_POST_TYPE );
 		?>
 		<div class="notice notice-<?php echo esc_attr( $gap ? 'warning' : 'info' ); ?> ffspot-reminder">
 			<p class="ffspot-reminder-title">
@@ -690,10 +707,77 @@ class FFSPOT_Admin {
 				<?php if ( $gap ) : ?>
 					<a class="button button-primary" href="<?php echo esc_url( $new_url ); ?>"><?php esc_html_e( 'Add a new spotlight', 'fines-finest-spotlight' ); ?></a>
 				<?php endif; ?>
-				<?php if ( ! $on_list ) : ?>
-					<a class="button" href="<?php echo esc_url( $list_url ); ?>"><?php esc_html_e( 'Open the spotlights', 'fines-finest-spotlight' ); ?></a>
-				<?php endif; ?>
 				<a class="ffspot-reminder-hide" href="<?php echo esc_url( $hide_url ); ?>"><?php esc_html_e( 'Hide this note', 'fines-finest-spotlight' ); ?></a>
+			</p>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Registers the dashboard widget for people who can edit spotlights.
+	 * A normal widget: it can be moved, collapsed or hidden under Screen Options.
+	 */
+	public static function add_dashboard_widget() {
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			return;
+		}
+		wp_add_dashboard_widget( 'ffspot_dashboard', __( 'Spotlight', 'fines-finest-spotlight' ), array( __CLASS__, 'dashboard_widget' ) );
+	}
+
+	/**
+	 * Content of the dashboard widget: what is current, what ends soon, and a warning when nothing would be left.
+	 */
+	public static function dashboard_widget() {
+		$entries = FFSPOT_Query::published_entries();
+		$today   = FFSPOT_Query::today();
+		$current = 0;
+		foreach ( $entries as $entry ) {
+			if ( FFSPOT_Query::CURRENT === FFSPOT_Query::status( ! empty( $entry['current'] ), $entry['from'], $entry['until'], $today ) ) {
+				++$current;
+			}
+		}
+		$soon     = FFSPOT_Query::ending_soon( $entries, $today, self::REMINDER_DAYS );
+		$list_url = admin_url( 'edit.php?post_type=' . FFSPOT_POST_TYPE );
+		?>
+		<div class="ffspot-widget">
+			<p class="ffspot-widget-count">
+				<?php
+				/* translators: %d: number of current spotlights */
+				echo esc_html( sprintf( _n( '%d spotlight is current.', '%d spotlights are current.', $current, 'fines-finest-spotlight' ), $current ) );
+				?>
+			</p>
+			<?php if ( '' !== $soon['gap_from'] ) : ?>
+				<p class="ffspot-widget-warning">
+					<span class="dashicons dashicons-warning" aria-hidden="true"></span>
+					<?php
+					/* translators: %s: date */
+					echo esc_html( sprintf( __( 'From %s nothing is current any more. The section then disappears from your website.', 'fines-finest-spotlight' ), self::format_date( $soon['gap_from'] ) ) );
+					?>
+				</p>
+			<?php endif; ?>
+			<?php if ( $soon['ending'] ) : ?>
+				<ul class="ffspot-reminder-list">
+					<?php foreach ( $soon['ending'] as $row ) : ?>
+						<li>
+							<?php
+							$edit = current_user_can( 'edit_post', $row['id'] ) ? FFSPOT_Quick::url( $row['id'] ) : '';
+							if ( $edit ) {
+								echo '<a href="' . esc_url( $edit ) . '">' . esc_html( get_the_title( $row['id'] ) ) . '</a>';
+							} else {
+								echo esc_html( get_the_title( $row['id'] ) );
+							}
+							/* translators: 1: "ends in 3 days", 2: date */
+							echo ' ' . esc_html( sprintf( __( '%1$s (%2$s)', 'fines-finest-spotlight' ), self::ends_text( $row['days_left'] ), self::format_date( $row['until'] ) ) );
+							?>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			<?php elseif ( 0 === $current ) : ?>
+				<p><?php esc_html_e( 'Nothing is in the spotlight right now, so the section is hidden on your website.', 'fines-finest-spotlight' ); ?></p>
+			<?php endif; ?>
+			<p class="ffspot-reminder-actions">
+				<a class="button button-primary" href="<?php echo esc_url( FFSPOT_Quick::url() ); ?>"><?php esc_html_e( 'Add a new spotlight', 'fines-finest-spotlight' ); ?></a>
+				<a href="<?php echo esc_url( $list_url ); ?>"><?php esc_html_e( 'Open the spotlights', 'fines-finest-spotlight' ); ?></a>
 			</p>
 		</div>
 		<?php
@@ -723,11 +807,7 @@ class FFSPOT_Admin {
 		if ( ! get_option( 'ffspot_welcome' ) || ! current_user_can( 'edit_posts' ) ) {
 			return;
 		}
-		$screen = get_current_screen();
-		if ( ! $screen ) {
-			return;
-		}
-		if ( 'plugins' !== $screen->id && FFSPOT_POST_TYPE !== $screen->post_type ) {
+		if ( ! self::is_own_screen( true ) ) {
 			return;
 		}
 

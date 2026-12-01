@@ -61,7 +61,7 @@ class FFSPOT_Migration {
 	 * Shows the offer to migrate, and the result after it ran.
 	 */
 	public static function notice() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'manage_options' ) || ! FFSPOT_Admin::is_own_screen( true ) ) {
 			return;
 		}
 

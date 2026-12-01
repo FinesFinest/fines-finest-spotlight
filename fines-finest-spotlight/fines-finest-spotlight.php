@@ -3,7 +3,7 @@
  * Plugin Name:       Fines Finest Spotlight
  * Plugin URI:        https://github.com/FinesFinest/fines-finest-spotlight
  * Description:       Put products, offers or anything else in the spotlight for a while. Mark an entry as current, set an optional date range and show it with a block or shortcode. What is no longer current moves to the review section by itself.
- * Version:           2.1.0
+ * Version:           2.1.1
  * Requires at least: 6.8
  * Requires PHP:      7.4
  * Author:            Fines Finest
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'FFSPOT_VERSION', '2.1.0' );
+define( 'FFSPOT_VERSION', '2.1.1' );
 define( 'FFSPOT_FILE', __FILE__ );
 define( 'FFSPOT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FFSPOT_URL', plugin_dir_url( __FILE__ ) );
