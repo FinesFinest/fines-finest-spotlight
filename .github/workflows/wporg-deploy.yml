@@ -16,6 +16,11 @@ on:
   push:
     tags:
       - 'v*'
+    # Ein Push auf den Zweig release veroeffentlicht die Version aus readme.txt (Stable tag)
+    # und setzt danach den Tag v<Version> selbst. Gedacht fuer Claude-Sitzungen in der Cloud,
+    # die Zweige pushen duerfen, aber keine Tags.
+    branches:
+      - release
   workflow_dispatch:
     inputs:
       tag:
@@ -23,7 +28,7 @@ on:
         required: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   deploy:
@@ -56,9 +61,26 @@ jobs:
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
 
+      - name: Version bestimmen
+        if: steps.secrets.outputs.vorhanden == 'ja'
+        run: |
+          if [ -n "$TAG_INPUT" ]; then
+            T="$TAG_INPUT"
+          elif [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            T="$GITHUB_REF_NAME"
+          else
+            T="v$(grep -m1 '^Stable tag:' fines-finest-spotlight/readme.txt | sed 's/^Stable tag:[[:space:]]*//' | tr -d '\r ')"
+            if git ls-remote --exit-code --tags origin "refs/tags/$T" >/dev/null 2>&1; then
+              echo "::error::$T ist schon veroeffentlicht. Erst die Version erhoehen."
+              exit 1
+            fi
+          fi
+          echo "DEPLOY_TAG=$T" >> "$GITHUB_ENV"
+          echo "Veroeffentlicht wird $T"
+
       - name: Tag gegen Plugin-Version pruefen
         if: steps.secrets.outputs.vorhanden == 'ja'
-        run: bash .github/scripts/check-version.sh "${TAG_INPUT:-$GITHUB_REF_NAME}"
+        run: bash .github/scripts/check-version.sh "$DEPLOY_TAG"
 
       - name: Verzeichnis-Fassung bauen
         if: steps.secrets.outputs.vorhanden == 'ja'
@@ -75,3 +97,9 @@ jobs:
           VERSION: ${{ env.PLUGIN_VERSION }}
           BUILD_DIR: build/wporg/fines-finest-spotlight
           ASSETS_DIR: .wordpress-org
+
+      - name: Tag setzen (nur nach Push auf release)
+        if: steps.secrets.outputs.vorhanden == 'ja' && github.ref_type == 'branch'
+        run: |
+          git tag "$DEPLOY_TAG"
+          git push origin "$DEPLOY_TAG"
