@@ -106,6 +106,7 @@
 .ffspot--layout .ffspot-content { padding-top: 8px; }
 .ffspot--layout .ffspot-cta { margin-top: auto; padding-top: 6px; }
 .ffspot--layout .ffspot-button {
+	box-sizing: border-box;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;

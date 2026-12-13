@@ -2,10 +2,10 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Fines Finest Spotlight 2.1.1\n"
+"Project-Id-Version: Fines Finest Spotlight 2.1.2\n"
 "Report-Msgid-Bugs-To: https://fines-finest.com/\n"
-"POT-Creation-Date: 2026-12-01T07:52:17+00:00\n"
-"PO-Revision-Date: 2026-12-01 07:52+0000\n"
+"POT-Creation-Date: 2026-12-13T14:08:11+00:00\n"
+"PO-Revision-Date: 2026-12-13 14:08+0000\n"
 "Last-Translator: Fines Finest <fine@fines-finest.com>\n"
 "Language-Team: Deutsch\n"
 "Language: de_DE\n"
@@ -17,27 +17,27 @@ msgstr ""
 "X-Domain: fines-finest-spotlight\n"
 
 #. Plugin Name of the plugin
-#: fines-finest-spotlight.php
+#: fines-finest-spotlight.php:3
 msgid "Fines Finest Spotlight"
 msgstr "Fines Finest Spotlight"
 
 #. Plugin URI of the plugin
-#: fines-finest-spotlight.php
+#: fines-finest-spotlight.php:4
 msgid "https://github.com/FinesFinest/fines-finest-spotlight"
 msgstr "https://github.com/FinesFinest/fines-finest-spotlight"
 
 #. Description of the plugin
-#: fines-finest-spotlight.php
+#: fines-finest-spotlight.php:5
 msgid "Put products, offers or anything else in the spotlight for a while. Mark an entry as current, set an optional date range and show it with a block or shortcode. What is no longer current moves to the review section by itself."
 msgstr "Stell Produkte, Angebote oder anderes für eine Weile ins Spotlight. Setz einen Haken, gib optional einen Zeitraum an und zeig es per Block oder Shortcode. Was nicht mehr aktuell ist, wandert von selbst in den Rückblick."
 
 #. Author of the plugin
-#: fines-finest-spotlight.php
+#: fines-finest-spotlight.php:9
 msgid "Fines Finest"
 msgstr "Fines Finest"
 
 #. Author URI of the plugin
-#: fines-finest-spotlight.php
+#: fines-finest-spotlight.php:10
 msgid "https://fines-finest.com/"
 msgstr "https://fines-finest.com/"
 

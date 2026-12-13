@@ -51,6 +51,19 @@ fi
 
 ln -sfn "$PLUGIN_SRC" wp/wp-content/plugins/fines-finest-spotlight
 
+# Helpers that live in the repo: router for the built-in server, local image fetching, test images, Plugin Check.
+FIX="$(dirname "$PLUGIN_SRC")/tests/fixtures"
+cp "$FIX/router.php" "$ROOT/router.php"
+mkdir -p wp/wp-content/mu-plugins && cp "$FIX/test-allow-local.php" wp/wp-content/mu-plugins/
+[ -f "$ROOT/testdata/box.png" ] || php "$FIX/make-testdata.php" "$ROOT/testdata"
+if [ ! -d "$ROOT/plugin-check" ]; then
+	git clone --quiet --depth 1 https://github.com/WordPress/plugin-check "$ROOT/plugin-check" || echo "Plugin Check could not be cloned"
+fi
+if [ -d "$ROOT/plugin-check" ] && [ ! -d "$ROOT/plugin-check/vendor" ]; then
+	(cd "$ROOT/plugin-check" && composer install --no-dev --no-interaction --quiet) || echo "Plugin Check: composer install failed"
+fi
+[ -d "$ROOT/plugin-check" ] && ln -sfn "$ROOT/plugin-check" wp/wp-content/plugins/plugin-check
+
 if ! php wp-cli.phar --allow-root core is-installed --path=wp 2>/dev/null; then
 	echo "== core install"
 	php wp-cli.phar --allow-root core install --path=wp --url="$URL" --title="Spotlight Test" --admin_user=admin --admin_password=admin-test-only --admin_email=admin@example.com --skip-email
@@ -60,4 +73,4 @@ php wp-cli.phar --allow-root option update timezone_string Europe/Berlin --path=
 php wp-cli.phar --allow-root option update date_format "j. F Y" --path=wp
 php wp-cli.phar --allow-root plugin activate fines-finest-spotlight --path=wp
 php wp-cli.phar --allow-root plugin list --path=wp
-echo "== done. Start the server with: PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8080 -t $ROOT/wp $ROOT/router.php"
+echo "== done. Start the server with: PHP_CLI_SERVER_WORKERS=6 php -S ${URL#http://} -t $ROOT/wp $ROOT/router.php"

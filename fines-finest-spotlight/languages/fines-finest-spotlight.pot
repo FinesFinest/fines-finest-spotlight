@@ -2,40 +2,40 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Fines Finest Spotlight 2.1.1\n"
-"Report-Msgid-Bugs-To: https://fines-finest.com/\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: Fines Finest <fine@fines-finest.com>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T07:52:17+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: Fines Finest <fine@fines-finest.com>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-13T14:08:11+00:00\n"
+"Project-Id-Version: Fines Finest Spotlight 2.1.2\n"
+"Report-Msgid-Bugs-To: https://fines-finest.com/\n"
 "X-Domain: fines-finest-spotlight\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: fines-finest-spotlight.php
+#: fines-finest-spotlight.php:3
 msgid "Fines Finest Spotlight"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: fines-finest-spotlight.php
+#: fines-finest-spotlight.php:4
 msgid "https://github.com/FinesFinest/fines-finest-spotlight"
 msgstr ""
 
 #. Description of the plugin
-#: fines-finest-spotlight.php
+#: fines-finest-spotlight.php:5
 msgid "Put products, offers or anything else in the spotlight for a while. Mark an entry as current, set an optional date range and show it with a block or shortcode. What is no longer current moves to the review section by itself."
 msgstr ""
 
 #. Author of the plugin
-#: fines-finest-spotlight.php
+#: fines-finest-spotlight.php:9
 msgid "Fines Finest"
 msgstr ""
 
 #. Author URI of the plugin
-#: fines-finest-spotlight.php
+#: fines-finest-spotlight.php:10
 msgid "https://fines-finest.com/"
 msgstr ""
 

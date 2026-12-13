@@ -335,7 +335,7 @@ foreach ( $entries as $index => $entry ) {
 	// Header entry.
 	if ( '' === $fields['msgid'] && 0 === $index + count( $out ) ) {
 		$header = "msgid \"\"\nmsgstr \"\"\n"
-			. "\"Project-Id-Version: Fines Finest Spotlight 2.1.1\\n\"\n"
+			. "\"Project-Id-Version: Fines Finest Spotlight 2.1.2\\n\"\n"
 			. "\"Report-Msgid-Bugs-To: https://fines-finest.com/\\n\"\n"
 			. "\"POT-Creation-Date: " . ( preg_match( '/POT-Creation-Date: ([^\\\\]+)/', $pot, $pm ) ? $pm[1] : '' ) . "\\n\"\n"
 			. "\"PO-Revision-Date: " . gmdate( 'Y-m-d H:i+0000' ) . "\\n\"\n"

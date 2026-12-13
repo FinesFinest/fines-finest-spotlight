@@ -23,6 +23,14 @@ async function tab( page, key ) {
 	await page.click( `.ffspot-tabs [data-ffspot-tab="${ key }"]` );
 	await page.waitForSelector( `[data-ffspot-panel="${ key }"]:not([hidden])` );
 }
+// Reads the plugin's notice from the editor's notice store. The markup of notices changed in WordPress 7.2, the store did not.
+async function editorNotice( page, status ) {
+	await page.waitForFunction( ( s ) => wp.data.select( 'core/notices' ).getNotices().some( ( n ) => n.status === s && String( n.content ).startsWith( 'Spotlight:' ) ), status, { timeout: 10000 } ).catch( () => {} );
+	return page.evaluate( ( s ) => {
+		const found = wp.data.select( 'core/notices' ).getNotices().filter( ( n ) => n.status === s && String( n.content ).startsWith( 'Spotlight:' ) ).pop();
+		return found ? String( found.content ) : '';
+	}, status );
+}
 async function saveSettings( page ) {
 	await Promise.all( [ page.waitForNavigation(), page.click( '#submit' ) ] );
 	await page.waitForSelector( '.ffspot-settings.ffspot-js' );
@@ -265,7 +273,7 @@ async function admin( browser ) {
 	const updateEnabled = await page.locator( '.editor-post-publish-button__button' ).isEnabled();
 	check( 'Update button usable with meta box changes', updateEnabled === true, 'enabled=' + updateEnabled );
 	await saveInEditor( page );
-	const notice = await page.locator( '.components-notice' ).filter( { hasText: 'Spotlight:' } ).first().innerText( { timeout: 10000 } ).catch( () => '' );
+	const notice = await editorNotice( page, 'success' );
 	check( 'sideload notice right away in the block editor', notice.includes( 'added to the media library' ), notice );
 	await page.screenshot( { path: `${ SHOTS }/admin-edit-notice.png`, fullPage: false } );
 	await page.goto( editHref );
@@ -276,7 +284,7 @@ async function admin( browser ) {
 	await page.fill( '#ffspot_from', '2026-12-24' );
 	await page.fill( '#ffspot_until', '2026-12-01' );
 	await saveInEditor( page );
-	const warn = await page.locator( '.components-notice.is-warning' ).filter( { hasText: 'Spotlight:' } ).first().innerText( { timeout: 10000 } ).catch( () => '' );
+	const warn = await editorNotice( page, 'warning' );
 	check( 'date order warning right away in the block editor', warn.includes( 'end date is before the start date' ), warn );
 
 	// Block in the editor: insert, preview renders, inspector shows our controls.

@@ -2,9 +2,9 @@
 Contributors: finesfinest
 Tags: spotlight, featured, affiliate, seasonal, products
 Requires at least: 6.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.1.1
+Stable tag: 2.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -142,6 +142,10 @@ There is one optional field, "Get the image from a web address", on the edit scr
 7. The quick form.
 
 == Changelog ==
+
+= 2.1.2 =
+* Fixed: on narrow screens the full-width button could be a few pixels wider than the card with some themes.
+* Tested with WordPress 7.2.
 
 = 2.1.1 =
 * Changed: notices of the plugin only appear on its own screens. The welcome and migration hints also show on the Plugins page.
