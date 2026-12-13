@@ -5,11 +5,12 @@ name: Bei wordpress.org veroeffentlichen
 # Schiebt die Verzeichnis-Fassung (ohne languages/, ohne Domain Path) in das SVN-Repository
 # von wordpress.org: trunk, tags/<Version> und die Bilder aus .wordpress-org als assets.
 #
-# Solange die Secrets SVN_USERNAME und SVN_PASSWORD fehlen, tut der Lauf nichts und sagt das:
+# Solange das Secret SVN_PASSWORD fehlt, tut der Lauf nichts und sagt das:
 # Nach einem Tag ueberspringt er sich mit einer Warnung, von Hand gestartet wird er rot.
-# Beide traegt Fine erst nach der Freigabe durch das Plugin-Team ein: Settings, Secrets and
-# variables, Actions. SVN_PASSWORD ist das eigene SVN-Passwort aus dem wordpress.org-Profil,
-# nicht das Konto-Passwort.
+# Fine traegt es ein unter Settings, Secrets and variables, Actions. Es ist das eigene
+# SVN-Passwort aus dem wordpress.org-Profil, nicht das Konto-Passwort, und gilt fuer alle
+# Plugins des Kontos. Der Benutzername ist nicht geheim und steht unten fest (finesfinest);
+# ein Secret SVN_USERNAME ginge vor, falls es je eins gibt.
 
 on:
   push:
@@ -28,7 +29,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     env:
-      SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+      SVN_USERNAME: ${{ secrets.SVN_USERNAME || 'finesfinest' }}
       SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
       TAG_INPUT: ${{ github.event.inputs.tag }}
     steps:
